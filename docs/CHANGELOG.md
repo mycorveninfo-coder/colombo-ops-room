@@ -6,6 +6,7 @@
 - `run_daily.sh`: `RENDER_CONCURRENCY` env override (speed only) and elapsed-seconds in log lines. Lock unchanged (5ac45b301a06).
 - **First real run on GitHub (run 49606844148): success, 11 min 16 s job, run_daily 10 min 6 s (render 7 min 35 s).** cse.lk and edge-tts worked from GitHub's network.
 - **Artifact verification vs the approved videos (same market day):** captions, shot list and payloads identical; shot starts within 0.001 s; durations 54.73 s / 54.93 s; 1080×1920 30 fps H.264 + AAC; 13.4 MB each; loudness -15.0 LUFS (approved -15.0), true peak -1.4/-1.5 dBFS; whole-video SSIM 0.986 / 0.986 against the approved files (differences = encoder/ffmpeg 6.1 vs 7.1 and grain; side-by-side stills visually identical); QA PASS incl. colour probes.
+- Second run with warm caches (run 49610021171): success, 8 min 33 s job, QA PASS.
 - Added `publish/youtube_upload.py`, `publish/youtube_get_refresh_token.py`, `publish/instagram_reel.py`, `publish/common.py` (stdlib only, not yet run against real accounts).
 
 ## 15 Dec 2026 - APPROVED & LOCKED

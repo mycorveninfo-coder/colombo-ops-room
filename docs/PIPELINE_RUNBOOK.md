@@ -80,7 +80,7 @@ Re-verify the lock any time: `python3 lock_check.py` → "lock ok".
 | 8 QA | 10 s |
 | **run_daily.sh total** | **10 min 6 s** |
 | **Whole job (incl. artifact upload)** | **11 min 16 s** |
-Later runs reuse the pip and node_modules caches (saves ≈ 30 s). Dry run on the box ≈ 7 s. The box (8 cores) renders with concurrency 8 and should be faster.
+**Second run (same day, warm caches, run 49610021171): job 8 min 33 s, run_daily.sh 7 min 56 s (render 5 min 49 s), both QA PASS** (true peak -1.2 / -1.5 dBTP, limit -1.0). Render time varies between runners. Budget ≈ 10-12 minutes per day (public-repo standard runners are free and unlimited). Dry run on the box ≈ 7 s. The box (8 cores) renders with concurrency 8 and should be faster.
 Memory: concurrency 4 ran fine on the 16 GB runner. `RENDER_CONCURRENCY` (env) overrides `render.concurrency` from the config without touching the lock (speed only, picture unchanged).
 
 ## 7. Failure handling
