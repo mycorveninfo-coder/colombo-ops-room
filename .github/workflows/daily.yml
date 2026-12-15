@@ -1,0 +1,163 @@
+# Daily CSE "Colombo Ops Room" videos on a free GitHub-hosted runner (public repo).
+# Docs: docs/PIPELINE_RUNBOOK.md (section 8) and docs/NEXT_PHASE_PUBLISHING.md
+# Schedule is UTC: 17 10 * * 1-5 = 15:47 Asia/Colombo, Monday-Friday (off the :00 minute on purpose).
+# Publishing steps exist but are OFF unless the repo VARIABLE PUBLISH_ENABLED == 'true' AND the secrets exist.
+name: daily-videos
+
+on:
+  schedule:
+    - cron: "17 10 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      allow_stale:
+        description: "Test run: accept data that is not from today / market status not closed (ALLOW_STALE=1)"
+        type: boolean
+        default: false
+      force_mode:
+        description: "Colour mode (auto = locked rule from the data)"
+        type: choice
+        options: [auto, red, green]
+        default: auto
+
+permissions:
+  contents: write   # keep-alive commit (+ optional release asset for Instagram video_url mode)
+
+concurrency:
+  group: daily-videos
+  cancel-in-progress: false
+
+jobs:
+  make-videos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      TZ: Asia/Colombo
+      ALLOW_STALE: ${{ inputs.allow_stale && '1' || '0' }}
+      FORCE_MODE: ${{ inputs.force_mode || 'auto' }}
+      RENDER_CONCURRENCY: "4"          # runner has 4 vCPU / 16 GB; speed only, picture unchanged
+      HAS_YT: ${{ secrets.YT_CLIENT_ID != '' && secrets.YT_CLIENT_SECRET != '' && secrets.YT_REFRESH_TOKEN != '' }}
+      HAS_IG: ${{ secrets.IG_USER_ID != '' && secrets.IG_ACCESS_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: System packages (ffmpeg, fontconfig)
+        run: |
+          sudo apt-get update -y -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg fontconfig
+          ffmpeg -version | head -1
+
+      - name: Fonts (assets/fonts, SIL OFL)
+        run: |
+          mkdir -p "$HOME/.fonts" && cp assets/fonts/*.ttf "$HOME/.fonts/" && fc-cache -f
+          fc-list | grep -i -c -E "michroma|orbitron|chakra|jetbrains"
+
+      - name: Python venv (pinned requirements.txt)
+        run: |
+          python -m venv venv
+          ./venv/bin/pip install -q --upgrade pip
+          ./venv/bin/pip install -q -r requirements.txt
+
+      - name: Cache node_modules + Remotion headless browser
+        id: nm
+        uses: actions/cache@v4
+        with:
+          path: app/node_modules
+          key: nm-${{ runner.os }}-node24-${{ hashFiles('app/package-lock.json') }}-v1
+
+      - name: npm ci + remotion browser
+        if: steps.nm.outputs.cache-hit != 'true'
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+
+      - name: Make today's videos (run_daily.sh)
+        id: run
+        run: |
+          set +e
+          if [ "$FORCE_MODE" != "auto" ]; then export OPS_MODE="$FORCE_MODE"; fi
+          START=$(date +%s)
+          ./run_daily.sh 2>&1 | tee run_daily.log
+          rc=${PIPESTATUS[0]}
+          SECS=$(( $(date +%s) - START ))
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          echo "seconds=$SECS" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Colombo Ops Room daily run"
+            echo "- exit code: $rc  (0 ok, 3 no trading day, 4 market open, 5 invalid data, 1 failure)"
+            echo "- run_daily.sh wall time: $SECS s"
+            grep -E "DATA OK|NO_TRADING_DAY|MARKET_STILL_OPEN|INVALID_DATA|QA PASS|QA FAIL|DONE" run_daily.log | sed 's/^/    /'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ $rc -eq 3 ]; then
+            echo "::notice title=No trading day::CSE data is not from today (weekend/holiday). No video is made - this is normal."
+            exit 0
+          fi
+          exit $rc
+
+      - name: Upload videos + QA files (7 days)
+        if: always() && steps.run.outputs.rc == '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-videos-${{ github.run_id }}
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            daily_output/*.mp4
+            daily_output/*.qa.txt
+            daily_output/*.timeline.json
+            run_daily.log
+
+      - name: Upload log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-log-${{ github.run_id }}
+          retention-days: 7
+          path: run_daily.log
+          if-no-files-found: ignore
+
+      # ---------------- publishing (OFF by default) ----------------
+      - name: Publish to YouTube
+        if: steps.run.outputs.rc == '0' && vars.PUBLISH_ENABLED == 'true' && env.HAS_YT == 'true'
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY || 'private' }}
+        run: ./venv/bin/python publish/youtube_upload.py --all daily_output
+
+      - name: Publish to Instagram (Reels)
+        if: steps.run.outputs.rc == '0' && vars.PUBLISH_ENABLED == 'true' && env.HAS_IG == 'true'
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_API_HOST: ${{ vars.IG_API_HOST || 'graph.instagram.com' }}
+        run: ./venv/bin/python publish/instagram_reel.py --all daily_output
+
+      # ---------------- keep-alive ----------------
+      - name: Keep-alive (scheduled workflows in public repos stop after 60 days without activity)
+        if: always()
+        run: |
+          last=$(git log -1 --format=%ct)
+          age_days=$(( ( $(date +%s) - last ) / 86400 ))
+          echo "last commit $age_days days ago"
+          if [ "$age_days" -ge 45 ]; then
+            git config user.name "colombo-ops-room-bot"
+            git config user.email "dailyinfocse@gmail.com"
+            date -u +%FT%TZ > .github/keepalive.txt
+            git add .github/keepalive.txt
+            git commit -m "keep-alive: scheduled workflow heartbeat [skip ci]"
+            git push origin HEAD:main || echo "::warning::keep-alive push failed"
+          fi

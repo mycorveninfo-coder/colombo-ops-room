@@ -5,12 +5,13 @@
 #   DRY_RUN=1 SKIP_FETCH=1 ./run_daily.sh   data check + script/timeline/voices only, NO render (safe test)
 #   ALLOW_STALE=1 ...                   accept data that is not from today (testing only)
 #   OPS_MODE=red|green ...              force the colour mode (normally automatic from the data)
+#   RENDER_CONCURRENCY=4 ...            override render threads (speed/memory only; picture unchanged)
 # Exit codes: 0 ok | 3 no trading day (no video, this is NORMAL on weekends/holidays) | 4 market still open | 5 invalid data | 1 other failure / QA fail
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"; cd "$ROOT"
 DATA="${DATA_DIR:-$ROOT/data_live}"; OUTDIR="${OUT_DIR:-$ROOT/daily_output}"; PY="$ROOT/venv/bin/python"
 NAMES="video1_briefing video2_sector_report"
-log(){ echo "[$(date '+%F %T %Z')] $*"; }
+log(){ echo "[$(date '+%F %T %Z')] (+${SECONDS}s) $*"; }
 
 log "0/8 lock check (style/voice/wording must match the approved lock)"
 if [ "${LOCK_OVERRIDE:-0}" != "1" ]; then "$PY" lock_check.py; fi
@@ -40,7 +41,7 @@ d=json.load(open("app/src/video1_briefing.json"))["asOf"]
 print(dt.datetime.strptime(d.split(" SLT")[0].title(),"%d %b %Y %H:%M").strftime("%Y-%m-%d"))
 PYEOF
 )"
-mkdir -p "$OUTDIR/work"; CONC="$("$PY" -c "import json;print(json.load(open('config/locked_config.json'))['render']['concurrency'])")"; CRF="$("$PY" -c "import json;print(json.load(open('config/locked_config.json'))['render']['crf'])")"
+mkdir -p "$OUTDIR/work"; CONC="${RENDER_CONCURRENCY:-$("$PY" -c "import json;print(json.load(open('config/locked_config.json'))['render']['concurrency'])")}"; CRF="$("$PY" -c "import json;print(json.load(open('config/locked_config.json'))['render']['crf'])")"
 log "6/8 render (1080x1920, concurrency $CONC, crf $CRF) for $DAY"
 for n in $NAMES; do
   ( cd app && npx remotion render "$ROOT/bundle_final" FINAL "$OUTDIR/work/$n.silent.mp4" --props=src/$n.json --codec=h264 --crf=$CRF --concurrency=$CONC --muted --log=error )
