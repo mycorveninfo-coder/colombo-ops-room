@@ -35,6 +35,8 @@ Exit codes: **0** ok · **3** no trading day (normal) · **4** market still open
 | `encode_final.py` | final H.264/AAC mux |
 | `qa_check.py <mp4> <name>` | automatic QA gate (see `4) |
 | `setup_fresh.sh` | install everything on Debian/Ubuntu |
+| `publish/youtube_upload.py`, `youtube_get_refresh_token.py`, `instagram_reel.py` | publishing (off by default; see NEXT_PHASE_PUBLISHING.md section 0) |
+| `.github/workflows/daily.yml` | GitHub Actions daily job (section 8) |
 | `legacy/` | old prototypes (Sinhala-era timeline code, draft renderers) - not used |
 
 ## 3. Pinned dependencies (the versions the approved videos were made with)
@@ -64,9 +66,22 @@ DRY_RUN=1 ./run_daily.sh           # fetch + build scripts only (needs internet 
 (The setup script is tested here only in parts: this box already had the tools; first run on a truly fresh machine may need small apt-package-name fixes - see TROUBLESHOOTING.)
 Re-verify the lock any time: `python3 lock_check.py` → "lock ok".
 
-## 6. Expected runtime (8-core / 15 GB box)
-Dry run ≈ 7 s. Music/voice/mix ≈ 1 min per video. Bundle ≈ 30 s. **Render ≈ several minutes per video** (1,650 frames, concurrency 8; both approved videos were rendered in one session without hitting limits; exact end-to-end time was not stopwatch-measured - measure on first scheduled run and record it here). Encode ≈ 1 min per video. Expect **15–40 minutes total**; a free GitHub-hosted runner (4 vCPU / 16 GB for public repos) is likely 1.5–2× slower - still far below the 6-hour job limit, but **test it once manually**.
-Memory: Remotion with concurrency 8 uses ≈ 6–10 GB; lower `render.concurrency` in the config (this changes speed only, not the picture) if a runner runs out of memory.
+## 6. Measured runtime
+**GitHub Actions, ubuntu-24.04 standard runner (4 vCPU / 16 GB), first real run 15 Dec 2026 (run 49606844148), RENDER_CONCURRENCY=4, cold caches:**
+| Phase | Time |
+|---|---|
+| Set-up (checkout, Python 3.13, Node 24, apt ffmpeg, fonts, pip, npm ci + Remotion browser) | ≈ 1 min (npm ci 18 s, apt 23 s, pip 12 s) |
+| 1 fetch cse.lk (all endpoints + 30 turnover calls) | 29 s |
+| 3 scripts + edge-tts voices (both videos) | 8 s |
+| 4 music/SFX/voice/mix | 8 s |
+| 5 bundle | 3 s |
+| **6 render both videos** | **7 min 35 s** |
+| 7 encode both | 1 min 33 s |
+| 8 QA | 10 s |
+| **run_daily.sh total** | **10 min 6 s** |
+| **Whole job (incl. artifact upload)** | **11 min 16 s** |
+Later runs reuse the pip and node_modules caches (saves ≈ 30 s). Dry run on the box ≈ 7 s. The box (8 cores) renders with concurrency 8 and should be faster.
+Memory: concurrency 4 ran fine on the 16 GB runner. `RENDER_CONCURRENCY` (env) overrides `render.concurrency` from the config without touching the lock (speed only, picture unchanged).
 
 ## 7. Failure handling
 | Symptom | Meaning | Action |
@@ -80,7 +95,15 @@ Memory: Remotion with concurrency 8 uses ≈ 6–10 GB; lower `render.concurrenc
 | Remotion/Chrome crash | memory/missing libs | lower concurrency; re-run `setup_fresh.sh` |
 Everything is idempotent: re-running overwrites today's outputs.
 
-## 8. Running automatically (design only - not set up yet)
-- **Cron on a box/server:** `30 15 * * 1-5 cd /path/cse-ops-room && TZ=Asia/Colombo ./run_daily.sh >> daily.log 2>&1` (15:30 SLT, Mon-Fri). Needs the machine on at that time.
-- **GitHub Actions (free for public repos, see NEXT_PHASE_PUBLISHING.md):** cron is in **UTC** → 15:30 SLT = **10:00 UTC**. Avoid the busy top of the hour (delays): use e.g. `'17 10 * * 1-5'` (15:47 SLT). Steps: checkout → setup-node 24 → `./setup_fresh.sh` (cache npm, pip, Remotion browser) → `./run_daily.sh` → upload the mp4s as artifacts/release → publish (next phase). Scheduled workflows in a public repo are **auto-disabled after 60 days without repository activity** → add a tiny "heartbeat" commit/keep-alive step. Template to adapt: `docs/templates/daily.yml.example`.
-- Never put secrets into the repo or into the config; use the platform's secret store.
+## 8. Running automatically - GitHub Actions (LIVE since 15 Dec 2026)
+Workflow: `.github/workflows/daily.yml` in https://github.com/mycorveninfo-coder/colombo-ops-room (public repo → standard runners are free).
+- **Schedule:** `17 10 * * 1-5` (UTC) = **15:47 SLT, Monday-Friday**. Off the :00 minute because GitHub delays/drops jobs at the top of the hour. On a holiday the run ends green with the notice "No trading day" (exit 3 = success, no files).
+- **Manual run:** Actions tab → daily-videos → "Run workflow" (inputs `allow_stale` = test on non-fresh data / market not closed, `force_mode` = auto|red|green). Or API: `POST /repos/mycorveninfo-coder/colombo-ops-room/actions/workflows/daily.yml/dispatches` with `{"ref":"main","inputs":{"allow_stale":"false","force_mode":"auto"}}`.
+- **Steps:** checkout → setup-python 3.13 (pip cache) → setup-node 24 → apt ffmpeg + fontconfig → fonts to ~/.fonts → venv from `requirements.txt` → cache `app/node_modules` (incl. Remotion's Chrome) keyed on `package-lock.json` → `npm ci` + `remotion browser ensure` on cache miss → `./run_daily.sh` (TZ=Asia/Colombo, RENDER_CONCURRENCY=4) with a summary in the run page → artifact `daily-videos-<run_id>` (2 mp4 + .qa.txt + .timeline.json + run_daily.log), **kept 7 days** → publish steps (OFF) → keep-alive.
+- **Exit codes:** 3 → success + notice; 4/5/1 → red run (GitHub emails the repo owner); log uploaded as `run-log-<run_id>`.
+- **Keep-alive:** if the last commit is ≥ 45 days old the job commits `.github/keepalive.txt` (author colombo-ops-room-bot <dailyinfocse@gmail.com>) so GitHub does not disable the schedule after 60 days of inactivity.
+- **Publishing gates:** "Publish to YouTube" runs only if repo **variable** `PUBLISH_ENABLED` = `true` AND secrets `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` exist; "Publish to Instagram" only if `PUBLISH_ENABLED` = `true` AND `IG_USER_ID`, `IG_ACCESS_TOKEN` exist. Nothing is set today → nothing is posted. Optional variables: `YT_PRIVACY` (default private), `IG_API_HOST`, `IG_UPLOAD_MODE`.
+- **Network check (15 Dec 2026):** cse.lk answered all calls from the GitHub runner (fetch 29 s, no 403/429) and edge-tts produced all voices (8 s). No blocking observed. If that changes: run on the box with cron (below) - same scripts.
+- **Box fallback (cron):** `47 15 * * 1-5 cd /workspace/cse-ops-room && TZ=Asia/Colombo ./run_daily.sh >> daily.log 2>&1`.
+- Never put secrets in the repo; use Settings → Secrets and variables → Actions.
+- Runner differences vs the box: ffmpeg 6.1.1 (Ubuntu) instead of 7.1.6, Python 3.13 from setup-python. Output verified equivalent (see CHANGELOG 15 Dec night: identical script/timeline, whole-video SSIM 0.986, loudness -15.0 LUFS both).

@@ -1,4 +1,4 @@
-# NEXT PHASE - FREE AUTOMATION AND PUBLISHING (research of 15 Dec 2026; **not built yet**)
+# NEXT PHASE - FREE AUTOMATION AND PUBLISHING (automation LIVE; publishing scripts ready but OFF - 15 Dec 2026)
 
 ## In plain English (what YOU, the owner, must do)
 The video factory is finished. What is left is (1) a **free place to run it every day** and (2) **permission for a program to post on your accounts**. Programs may not simply log in to YouTube/Instagram/TikTok with your password: each platform requires you to create a small "developer app" once and approve it yourself. Those steps need your own accounts and phone, so only you can do them. Order of difficulty: **YouTube (easiest) → Instagram → TikTok (hardest, optional)**.
@@ -12,6 +12,38 @@ Your to-do list (everything is free):
 6. **Check the CSE website terms** about reusing market data in a commercial/monetised channel (see DATA_SOURCES.md `7).
 Everything you create is saved by you; send tokens/secrets only into GitHub "Secrets" (never in chat).
 
+## 0. STATUS (15 Dec 2026, night) - what is ready
+- **Daily automation is LIVE on GitHub Actions** (free, public repo https://github.com/mycorveninfo-coder/colombo-ops-room): every weekday 15:47 SLT both videos are made, QA-checked and kept for 7 days as a downloadable artifact on the Actions page. First real run: https://github.com/mycorveninfo-coder/colombo-ops-room/actions/runs/49606844148 - success, 11 min 16 s, both videos QA PASS. cse.lk and edge-tts both worked from GitHub's network.
+- **Publishing scripts are written but OFF** (nothing is ever posted until the owner turns it on):
+  - `publish/youtube_upload.py` - YouTube Data API v3 resumable upload, OAuth refresh-token auth, stdlib only. Title/description built from the day's real data (+ "#Shorts", "Not financial advice", "Data: CSE.lk"). Privacy from `--privacy` or env `YT_PRIVACY`, **default private**. Warns if YouTube reports a different privacy than requested. Refuses any file without "QA PASS". `--dry-run` prints the metadata only.
+  - `publish/youtube_get_refresh_token.py` - one-time sign-in helper (PKCE; copy-paste mode for a browser on another device, or `--listen` loopback). Saves the refresh token to `~/.config/colombo-ops-room/yt_refresh_token.txt` (mode 600, outside the repo); never prints it unless `--print`.
+  - `publish/instagram_reel.py` - Instagram Reels via the Content Publishing API (`media_type=REELS` container → poll `status_code` until FINISHED → `media_publish`). `--refresh-token --out FILE` renews the 60-day token into a file (never printed). `--dry-run` prints captions.
+  - `publish/common.py` - shared metadata/QA-gate helpers.
+- **Workflow gates:** each publish step runs only if repo **variable** `PUBLISH_ENABLED` == `true` AND its secrets exist. Today neither is set.
+
+### Secrets and values to collect from the owner (store ONLY in GitHub → Settings → Secrets and variables → Actions)
+| Name | Type | What it is / where it comes from |
+|---|---|---|
+| `YT_CLIENT_ID` | secret | Google Cloud → APIs & Services → Credentials → OAuth client ID (type **Desktop app**) |
+| `YT_CLIENT_SECRET` | secret | same OAuth client |
+| `YT_REFRESH_TOKEN` | secret | produced once by `publish/youtube_get_refresh_token.py` after the owner signs in with the channel's Google account (OAuth consent screen must be **In production**, otherwise the token dies after 7 days) |
+| `IG_USER_ID` | secret | the Instagram professional account's user ID (returned by `GET https://graph.instagram.com/me?fields=user_id,username` with the token, or shown in the Meta App Dashboard "API setup with Instagram login") |
+| `IG_ACCESS_TOKEN` | secret | long-lived Instagram User access token (60 days) with `instagram_business_basic` + `instagram_business_content_publish`; generated in the Meta App Dashboard (Instagram → API setup with Instagram login → Generate token) for the owner's account added as an Instagram tester |
+| `PUBLISH_ENABLED` | **variable** | set to `true` only when the owner says "go" |
+| `YT_PRIVACY` | variable (optional) | `private` (default) → `unlisted` → `public` after a successful private test |
+| `IG_API_HOST` / `IG_UPLOAD_MODE` | variables (optional) | default `graph.instagram.com` / `release`; Facebook-Login variant: `graph.facebook.com` / `resumable` |
+`GITHUB_TOKEN` for the temporary release is provided automatically by Actions (no action needed).
+
+### Instagram: how the video gets a public URL (researched 15 Dec 2026)
+Meta's docs: "We cURL media used in publishing attempts, so the media must be hosted on a publicly accessible server at the time of the attempt." The binary **resumable upload** (`upload_type=resumable` + `POST https://rupload.facebook.com/ig-api-upload/<container>`) is documented as "**Only for apps that have implemented Facebook Login for Business**" (host graph.facebook.com), so it does not apply to the simpler Instagram-Login variant (host graph.instagram.com).
+Chosen free option (default `IG_UPLOAD_MODE=release`): the script uploads the mp4 as an asset of a temporary **GitHub Release** "videos-YYYY-MM-DD" in this public repo, resolves GitHub's redirect to the direct CDN URL, creates the container immediately with `video_url`, waits for FINISHED, publishes, then **deletes the release** (`--keep-release` to keep). Trade-off: for a few minutes the mp4 is publicly downloadable from GitHub (it is the same public video anyway). The resolved CDN URL is signed and short-lived, which is why the container is created right away - **untested until the first real post; test on a private/test Instagram account first**. Alternatives: Facebook-Login variant + `resumable` (no hosting), or any public static host.
+Token refresh: long-lived Instagram User tokens last **60 days** and can be refreshed (token must be at least 24 h old) via `GET https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=…` → run `python publish/instagram_reel.py --refresh-token --out <file>` monthly on the box and update the secret. (https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/business-login)
+
+### First-publish test plan (do in this order, with the owner watching)
+1. YouTube: run `youtube_get_refresh_token.py` with the owner → add the 3 secrets → on the box: `YT_PRIVACY=private python publish/youtube_upload.py --all daily_output` (env vars from the secrets) → owner checks the private video in YouTube Studio.
+2. Instagram: owner creates the Meta app + token → add 2 secrets → test on a test/private account if possible.
+3. Only then set `PUBLISH_ENABLED=true` (and later `YT_PRIVACY=public`).
+
 ## 1. Hosting / scheduling options (both free)
 | Option | How | Pros | Cons |
 |---|---|---|---|
@@ -22,7 +54,7 @@ Official facts (verified 15 Dec 2026):
 - "Use of the standard GitHub-hosted runners is free and unlimited on public repositories"; Linux standard runner for public repos = **4 CPU, 16 GB RAM, 14 GB SSD** (`ubuntu-latest`). https://docs.github.com/en/actions/reference/runners/github-hosted-runners and https://docs.github.com/en/billing/concepts/product-billing/github-actions
 - Schedule trigger: "can be delayed during periods of high loads ... include the start of every hour ... schedule your workflow to run at a different time of the hour"; runs only from the default branch; "In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days." https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows (section "schedule")
 - Workflow run time limit: 35 days per run (https://docs.github.com/en/actions/reference/limits); the per-job limit for GitHub-hosted runners is documented on the same page - check it (our job needs well under an hour or two).
-A template is in `docs/templates/daily.yml.example` (kept out of `.github/` on purpose so nothing runs until you decide; copy it to `.github/workflows/daily.yml` when ready).
+Option A is now live: `.github/workflows/daily.yml` (details in PIPELINE_RUNBOOK.md section 8). The old `docs/templates/daily.yml.example` is superseded.
 
 ## 2. YouTube (Data API v3, "Shorts" = vertical video ≤ 3 minutes)
 - Shorts: vertical/square videos up to **3 minutes** are eligible (https://support.google.com/youtube/answer/10059070). Our files are 1080×1920, ~55 s → eligible. Put "#Shorts" in the title/description (recommended, not mandatory).
@@ -61,7 +93,7 @@ Official guide: https://developers.facebook.com/docs/instagram-platform/content-
 3. `publish_instagram.py` (two Reels) → logs ids.
 4. Failure → mark the run failed and email/notify the owner (GitHub sends failure emails automatically); **never publish if QA failed or exit code ≠ 0**.
 5. On exit 3 (holiday) nothing is posted (optionally post nothing at all - "no trading day = no video").
-Publishing scripts are **not written** because they cannot be tested without your accounts. Rules for them: read secrets only from environment variables; never print tokens; first run in "private/test" mode; keep a log `publish_log.csv` (date, platform, id).
+Publishing scripts are written (section 0) but untested against real accounts. Rules for them: read secrets only from environment variables; never print tokens; first run in "private/test" mode; keep a log `publish_log.csv` (date, platform, id).
 
 ## 6. Risks and honest notes
 - cse.lk and Microsoft's TTS endpoint are unofficial/unguaranteed → monitor weekly; keep the box as fallback.

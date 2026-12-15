@@ -15,7 +15,7 @@ If the day's market is mostly good (index up and foreign money coming in) the wh
 
 Nothing here costs money: all tools are free and open (Remotion for individuals, FFmpeg, edge-tts, Python, Node.js, public cse.lk data).
 
-What is **not done yet** (next phase): posting to YouTube / Instagram / TikTok and running automatically every day. That needs accounts that only you can create. See `NEXT_PHASE_PUBLISHING.md` (it lists exactly what you must create).
+**Automatic daily run: LIVE (free) on GitHub Actions** - every weekday at 15:47 Sri Lanka time the two videos are made and checked; download them from the repo's Actions page (kept 7 days): https://github.com/mycorveninfo-coder/colombo-ops-room/actions . **Posting** to YouTube / Instagram is written but switched OFF until you create the accounts/keys - see `NEXT_PHASE_PUBLISHING.md` section 0 for the exact list.
 
 ## Quick start (technical)
 
@@ -30,6 +30,8 @@ Output: `daily_output/YYYY-MM-DD_video1_briefing.mp4` and `daily_output/YYYY-MM-
 Exit codes: 0 ok, **3 = no trading day (no video - normal on weekends/holidays)**, 4 = market still open, 5 = invalid data, 1 = failure/QA fail.
 
 Fresh machine: `./setup_fresh.sh` (see PIPELINE_RUNBOOK.md).
+
+GitHub Actions: `.github/workflows/daily.yml` (schedule 15:47 SLT Mon-Fri, manual "Run workflow" with allow_stale / force_mode). Publishing (off): `publish/youtube_upload.py`, `publish/youtube_get_refresh_token.py`, `publish/instagram_reel.py`.
 
 ## Document index
 
@@ -68,6 +70,8 @@ Fresh machine: `./setup_fresh.sh` (see PIPELINE_RUNBOOK.md).
 | `data_live/` | Today's raw cse.lk data (git-ignored) |
 | `audio_d/`, `tts_d/` | Generated audio and voice clips (git-ignored, rebuilt daily) |
 | `daily_output/` | Final videos (git-ignored) |
+| `.github/workflows/daily.yml` | Free daily automation on GitHub Actions (live) |
+| `publish/` | YouTube + Instagram publishing scripts (OFF until PUBLISH_ENABLED=true and secrets exist) |
 | `docs/` | This documentation (+ `docs/templates/daily.yml.example` = GitHub Actions template, inactive) |
 | `approved_videos/` | Durable copy of the two approved 15 Dec 2026 videos (git-ignored) |
 | `legacy/` | Earlier prototypes (Sinhala-era pipeline, v1 sample, drafts). Kept for history; **not used** |

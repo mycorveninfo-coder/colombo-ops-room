@@ -43,5 +43,5 @@ Date, mode, per video: duration, QA result, headline numbers (net foreign, ASPI 
 - Problems: `docs/TROUBLESHOOTING.md` (skill `cse-ops-room-troubleshooting`)
 - Publishing (YouTube/Instagram/TikTok, GitHub Actions): `docs/NEXT_PHASE_PUBLISHING.md` - not built yet; needs accounts only the owner can create.
 
-## Publishing status
-Automatic posting is NOT implemented. When asked to publish, first read `NEXT_PHASE_PUBLISHING.md`, confirm which accounts/tokens exist, do a private/test upload first, and ask the owner before any public post.
+## Automation and publishing status
+The daily run is LIVE on GitHub Actions (repo mycorveninfo-coder/colombo-ops-room, workflow daily.yml, 15:47 SLT Mon-Fri; artifacts 7 days). Publishing scripts exist in publish/ but are OFF (repo variable PUBLISH_ENABLED unset, no secrets). When asked to publish, first read `NEXT_PHASE_PUBLISHING.md`, confirm which accounts/tokens exist, do a private/test upload first, and ask the owner before any public post.
