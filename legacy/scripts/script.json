@@ -1,0 +1,128 @@
+[
+ {
+  "role": "OPERATOR",
+  "voice": "en-US-AriaNeural",
+  "rate": "+10%",
+  "pitch": "-4Hz",
+  "say": "Commander. Market closed. Foreign capital is leaving.",
+  "cap": "Commander. Market closed. Foreign capital is leaving.",
+  "scene": "hook"
+ },
+ {
+  "role": "COMMANDER",
+  "voice": "en-US-ChristopherNeural",
+  "rate": "+2%",
+  "pitch": "-14Hz",
+  "say": "How much?",
+  "cap": "How much?",
+  "scene": "hook"
+ },
+ {
+  "role": "OPERATOR",
+  "voice": "en-US-AriaNeural",
+  "rate": "+10%",
+  "pitch": "-4Hz",
+  "say": "Foreigners sold four hundred eighty one million rupees, and bought seventy eight. Net outflow: four hundred two million.",
+  "cap": "Foreigners sold LKR 481M, and bought 78M. Net outflow: LKR 402M.",
+  "scene": "foreign"
+ },
+ {
+  "role": "COMMANDER",
+  "voice": "en-US-ChristopherNeural",
+  "rate": "+2%",
+  "pitch": "-14Hz",
+  "say": "The index?",
+  "cap": "The index?",
+  "scene": "foreign"
+ },
+ {
+  "role": "OPERATOR",
+  "voice": "en-US-AriaNeural",
+  "rate": "+10%",
+  "pitch": "-4Hz",
+  "say": "A S P I is holding. Twenty thousand, nine ninety one. Up eleven points.",
+  "cap": "ASPI is holding. 20,991.77. Up 10.98 points.",
+  "scene": "aspi"
+ },
+ {
+  "role": "ANALYST",
+  "voice": "en-GB-RyanNeural",
+  "rate": "+8%",
+  "pitch": "-6Hz",
+  "say": "Local buyers absorbed it. The S and P S L twenty closed flat.",
+  "cap": "Local buyers absorbed it. The S&P SL20 closed flat.",
+  "scene": "aspi"
+ },
+ {
+  "role": "OPERATOR",
+  "voice": "en-US-AriaNeural",
+  "rate": "+10%",
+  "pitch": "-4Hz",
+  "say": "Turnover: one point six billion rupees.",
+  "cap": "Turnover: LKR 1.61 billion.",
+  "scene": "turnover"
+ },
+ {
+  "role": "COMMANDER",
+  "voice": "en-US-ChristopherNeural",
+  "rate": "+2%",
+  "pitch": "-14Hz",
+  "say": "Movers.",
+  "cap": "Movers.",
+  "scene": "gainers"
+ },
+ {
+  "role": "OPERATOR",
+  "voice": "en-US-AriaNeural",
+  "rate": "+10%",
+  "pitch": "-4Hz",
+  "say": "Myland Developments. Trading halt lifted. Up twenty five percent.",
+  "cap": "Myland Developments. Trading halt lifted. Up 24.9%.",
+  "scene": "gainers"
+ },
+ {
+  "role": "OPERATOR",
+  "voice": "en-US-AriaNeural",
+  "rate": "+10%",
+  "pitch": "-4Hz",
+  "say": "Alert. C T Land, down six point seven. Paragon and Kapruka, down six point two.",
+  "cap": "Alert. CT Land, down 6.7%. Paragon and Kapruka, down 6.2%.",
+  "scene": "losers"
+ },
+ {
+  "role": "COMMANDER",
+  "voice": "en-US-ChristopherNeural",
+  "rate": "+2%",
+  "pitch": "-14Hz",
+  "say": "Where is the money?",
+  "cap": "Where is the money?",
+  "scene": "active"
+ },
+ {
+  "role": "ANALYST",
+  "voice": "en-GB-RyanNeural",
+  "rate": "+8%",
+  "pitch": "-6Hz",
+  "say": "John Keells and Sampath Bank. Nearly one ninety five million rupees, combined.",
+  "cap": "John Keells and Sampath Bank. Nearly LKR 195M combined.",
+  "scene": "active"
+ },
+ {
+  "role": "COMMANDER",
+  "voice": "en-US-ChristopherNeural",
+  "rate": "+2%",
+  "pitch": "-14Hz",
+  "say": "Track the foreign flow at the open.",
+  "cap": "Track the foreign flow at the open.",
+  "scene": "outro"
+ },
+ {
+  "role": "OPERATOR",
+  "voice": "en-US-AriaNeural",
+  "rate": "+10%",
+  "pitch": "-4Hz",
+  "say": "Yes, Commander. Monitoring all sectors.",
+  "cap": "Yes, Commander. Monitoring all sectors.",
+  "scene": "outro"
+ }
+]

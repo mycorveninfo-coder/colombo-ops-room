@@ -1,0 +1,38 @@
+# EXAMPLE ONLY - not active. Copy to .github/workflows/daily.yml when the owner decides to go live.
+# Runs on a free GitHub-hosted runner of a PUBLIC repository. Cron is UTC; 17 10 = 15:47 Asia/Colombo, Mon-Fri.
+# Never put secrets in this file: use repository Secrets (Settings > Secrets and variables > Actions).
+name: cse-daily-videos
+on:
+  schedule:
+    - cron: "17 10 * * 1-5"
+  workflow_dispatch: {}
+permissions:
+  contents: write   # heartbeat commit + release assets
+jobs:
+  make-videos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      - name: Install everything
+        run: ./setup_fresh.sh
+      - name: Make today's videos (exit 3 = no trading day = success, nothing to publish)
+        id: run
+        run: |
+          set +e
+          TZ=Asia/Colombo ./run_daily.sh
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          if [ $rc -eq 3 ]; then exit 0; fi
+          exit $rc
+      - name: Upload videos as artifact
+        if: steps.run.outputs.rc == '0'
+        uses: actions/upload-artifact@v4
+        with: { name: videos, path: daily_output/*.mp4, retention-days: 14 }
+      # - name: Publish (future) python publish_youtube.py / publish_instagram.py  (secrets via env: YT_REFRESH_TOKEN ...)
+      - name: Keep-alive (scheduled workflows are disabled after 60 days without repo activity)
+        run: |
+          git config user.name "ops-room-bot"; git config user.email "ops-room-bot@users.noreply.github.com"
+          date -u +%FT%TZ > .heartbeat && git add .heartbeat && git commit -m "heartbeat" && git push || true

@@ -1,0 +1,512 @@
+{
+  "_meta": {
+    "name": "CSE Operations Room - LOCKED CONFIG",
+    "locked_on": "2026-12-15",
+    "approved_by": "owner (Nethmi), 15 Dec 2026, after reviewing out-final/video1_briefing.mp4 and video2_sector_report.mp4",
+    "rule": "Everything that defines the LOOK, VOICE, TIMING and WORDING of the daily videos lives here. Code reads this file. Do not edit values to 'improve' a video: change the file only through a documented design change (docs/CHANGELOG.md) and then update config/locked_config.sha256 with: python3 lock_check.py --update",
+    "schema_version": 1
+  },
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "composition_id": "FINAL",
+    "max_duration_s": 59.5,
+    "target_duration_s": [
+      50,
+      57
+    ],
+    "max_file_mb": 14,
+    "timezone": "Asia/Colombo"
+  },
+  "schedule": {
+    "market_close_slt": "14:30",
+    "suggested_run_slt": "15:30",
+    "suggested_run_utc_cron": "0 10 * * 1-5",
+    "note": "CSE trades Mon-Fri. API data after the close carries a ~14:57 SLT timestamp (closing auction). Run no earlier than 15:15 SLT."
+  },
+  "mode": {
+    "rule": "green if aspi.change > 0 AND net_foreign >= 0, else red",
+    "aspi_change_gt": 0,
+    "net_foreign_gte_million": 0,
+    "default": "red",
+    "forced_env_var": "OPS_MODE"
+  },
+  "colour_rule": {
+    "decimals": 2,
+    "flat_if_rounds_to_zero": true,
+    "up": "green",
+    "down": "red",
+    "flat": "gray"
+  },
+  "timing": {
+    "start_offset_s": 0.3,
+    "line_lead_s": 0.1,
+    "gap_short_s": 0.3,
+    "gap_ack_s": 0.25,
+    "gap_number_s": 0.5,
+    "gap_sector_s": 0.6,
+    "shot_targets_s": {
+      "v1": {
+        "hook": 5,
+        "flow": 5,
+        "aspi": 5,
+        "sl20": 4,
+        "money": 8,
+        "breadth": 6,
+        "close": 3.5,
+        "end": 4.5
+      },
+      "v2": {
+        "open": 4,
+        "grid": 5,
+        "rank": 3.5,
+        "wrap": 4,
+        "end": 4.5
+      }
+    }
+  },
+  "data_rules": {
+    "top_turnover_n": 5,
+    "turnover_candidates": 30,
+    "sector_rank_count": 3,
+    "movers_per_box": 3,
+    "units": {
+      "million_divisor": 1000000,
+      "billion_divisor": 1000000000,
+      "net_decimals": 1,
+      "sold_bought_decimals": 1,
+      "turnover_decimals": 2,
+      "pct_decimals": 2
+    },
+    "sector_alias": {
+      "realestate": "realestatemanagementdevelopment",
+      "realestatedevelopment": "realestatemanagementdevelopment",
+      "diversifiedfinancial": "diversifiedfinancials",
+      "diversifiedfinancialservices": "diversifiedfinancials",
+      "consumerfinance": "diversifiedfinancials",
+      "investmentbankingbrokerage": "diversifiedfinancials",
+      "propertycasualtyinsurance": "insurance",
+      "multilineinsurance": "insurance",
+      "applicationsoftware": "softwareservices",
+      "healthcareequipmentservices": "healthcareequipmentservices",
+      "independentpowerproducersenergytraders": "utilities",
+      "powerandenergy": "utilities"
+    },
+    "sector_display_alias": {
+      "Real Estate Management&Development": "Real Estate Mgmt & Development"
+    },
+    "sector_spoken_alias": {
+      "Real Estate Management&Development": "Real Estate"
+    },
+    "excluded_index_names": [
+      "S&P SL20",
+      "ALL SHARE PRICE INDEX"
+    ]
+  },
+  "voices": {
+    "OPERATOR": {
+      "voice": "en-US-AriaNeural",
+      "rate": "+10%",
+      "pitch": "-4Hz",
+      "volume": "+0%",
+      "fx": "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,highpass=f=170,lowpass=f=7000,equalizer=f=2400:t=q:w=1.2:g=4,equalizer=f=300:t=q:w=1:g=-2,acompressor=threshold=-20dB:ratio=4:attack=5:release=80:makeup=3,aecho=0.8:0.5:38|71:0.18|0.10,aresample=48000"
+    },
+    "COMMANDER": {
+      "voice": "en-US-ChristopherNeural",
+      "rate": "+18%",
+      "pitch": "-6Hz",
+      "volume": "+20%",
+      "fx": "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,highpass=f=170,lowpass=f=7000,equalizer=f=2400:t=q:w=1.2:g=4,equalizer=f=300:t=q:w=1:g=-2,equalizer=f=140:t=q:w=1:g=3,acompressor=threshold=-24dB:ratio=6:attack=3:release=60:makeup=5,aecho=0.8:0.4:30|55:0.14|0.07,aresample=48000"
+    },
+    "tts_retries": 6,
+    "tts_retry_sleep_s": 3,
+    "tts_parallel": 4,
+    "commander_periods_to_commas": false,
+    "_note_commander": "Commander captions AND speech keep full stops (approved render). Set commander_periods_to_commas=true only as a future, documented design change."
+  },
+  "audio": {
+    "sample_rate": 48000,
+    "voice_peak": 0.9,
+    "music": {
+      "seed": 7,
+      "bpm_red": 104,
+      "bpm_green": 112,
+      "pad_gain": 0.05,
+      "bass_gain": 0.32,
+      "kick_gain": 0.55,
+      "hat_gain_on": 0.1,
+      "hat_gain_off": 0.05,
+      "master_gain": 0.6,
+      "fade_out_s": 1.6,
+      "chords_red": [
+        [
+          110,
+          [
+            0,
+            3,
+            7
+          ]
+        ],
+        [
+          87.31,
+          [
+            0,
+            4,
+            7
+          ]
+        ],
+        [
+          73.42,
+          [
+            0,
+            3,
+            7
+          ]
+        ],
+        [
+          82.41,
+          [
+            0,
+            4,
+            7
+          ]
+        ]
+      ],
+      "chords_green": [
+        [
+          130.81,
+          [
+            0,
+            4,
+            7
+          ]
+        ],
+        [
+          98,
+          [
+            0,
+            4,
+            7
+          ]
+        ],
+        [
+          110,
+          [
+            0,
+            3,
+            7
+          ]
+        ],
+        [
+          87.31,
+          [
+            0,
+            4,
+            7
+          ]
+        ]
+      ]
+    },
+    "sfx": {
+      "master_gain": 0.6,
+      "alarm_red_only": true,
+      "alarm_scene": "hook",
+      "alarm_line_index": 0
+    },
+    "mix": {
+      "sidechain_threshold": 0.03,
+      "sidechain_ratio": 6,
+      "sidechain_attack_ms": 20,
+      "sidechain_release_ms": 300,
+      "music_volume": 0.55,
+      "sfx_volume": 0.8,
+      "loudnorm_I": -15,
+      "loudnorm_TP": -1.5,
+      "loudnorm_LRA": 7,
+      "stereo": "pan=stereo|c0=c0|c1=c0"
+    },
+    "qa": {
+      "loudness_target_lufs": -15,
+      "loudness_tolerance_lu": 1.5,
+      "true_peak_max_dbtp": -1
+    }
+  },
+  "render": {
+    "concurrency": 8,
+    "crf": 16,
+    "codec": "h264"
+  },
+  "encode": {
+    "preset": "slow",
+    "crf": 22,
+    "maxrate": "1850k",
+    "bufsize": "3700k",
+    "pix_fmt": "yuv420p",
+    "profile": "high",
+    "audio_codec": "aac",
+    "audio_bitrate": "128k"
+  },
+  "style": {
+    "colors": {
+      "up": "#2ED32E",
+      "down": "#E0353C",
+      "flat": "#8d96a6",
+      "amber": "#f2b33d",
+      "blue": "#4472b3",
+      "ice": "#9ec3ff",
+      "text": "#E8EEF2",
+      "slate": "#16181d",
+      "slate_edge": "#454e5d",
+      "steel": "#8d96a6",
+      "operator_label": "#2ED32E",
+      "commander_label_red": "#ff4a50",
+      "commander_label_green": "#22d3ee"
+    },
+    "mode_palette": {
+      "red": {
+        "acc": "#E0353C",
+        "deep": "#6b0d0f",
+        "edge": "#8a2a2e",
+        "rgb": "224,53,60",
+        "bg": "#0a1426",
+        "top": "#7a1014",
+        "bot": "#4a080a"
+      },
+      "green": {
+        "acc": "#19E68C",
+        "deep": "#0a4a3a",
+        "edge": "#1fa57a",
+        "rgb": "25,230,140",
+        "bg": "#04231f",
+        "top": "#0f6a50",
+        "bot": "#06382c"
+      }
+    },
+    "cards": {
+      "bg": {
+        "slate": [
+          "#1b1e25",
+          "#16181d"
+        ],
+        "flat": [
+          "#22262e",
+          "#16181d"
+        ],
+        "up": [
+          "#0f3a17",
+          "#06170a"
+        ],
+        "down": [
+          "#7a1014",
+          "#3a0608"
+        ]
+      },
+      "edge": {
+        "flat": "#6b7482",
+        "up": "#2a9a3a",
+        "down": "#b0303a"
+      },
+      "glow_rgb": {
+        "slate": "68,114,179",
+        "flat": "120,130,145",
+        "up": "46,211,46",
+        "down": "224,53,60"
+      }
+    },
+    "fonts": {
+      "cap": "Michroma, Orbitron, sans-serif",
+      "hud": "Orbitron, sans-serif",
+      "body": "'Chakra Petch', sans-serif",
+      "mono": "'JetBrains Mono', monospace"
+    },
+    "layout": {
+      "map_w": 1080,
+      "map_h": 600,
+      "map_top": 340,
+      "caption_top": 110,
+      "card_top": 960,
+      "card_width": 940,
+      "grid_top": 360,
+      "grid_left": 40,
+      "grid_width": 1000,
+      "disclaimer_top": 1590,
+      "progress_top": 1640,
+      "progress_left": 340,
+      "progress_width": 400,
+      "hud_top": 58,
+      "end_text_top": 960,
+      "intro_title_top": 760,
+      "intro_title_left": 90
+    },
+    "motion": {
+      "globe_intro": {
+        "duration_s": 2.6,
+        "lon_from": 30,
+        "lon_to": 80.7,
+        "lat_from": 20,
+        "lat_to": 8,
+        "r_start": 330,
+        "r_grow": 2400,
+        "cx": 540,
+        "cy": 640,
+        "fade_start_s": 2,
+        "fade_end_s": 2.8
+      },
+      "end_globe": {
+        "r": 330,
+        "cx": 540,
+        "cy": 560,
+        "spin_deg_per_s": 8,
+        "lon_start": 60,
+        "lat": 10
+      },
+      "arcs": {
+        "start_after_s": 2.2,
+        "full_after_s": 4.2,
+        "draw_to": 1.6
+      },
+      "camera": {
+        "base_zoom": 1.03,
+        "breathe": 0.02,
+        "punch_in": 0.07,
+        "punch_s": 0.45,
+        "shake_px": 18,
+        "cut_flash_s": 0.14
+      },
+      "intro_title_keys_s": [
+        0,
+        0.2,
+        2.2,
+        2.7
+      ]
+    }
+  },
+  "script": {
+    "v1": {
+      "hook_order": "Operator. Foreign flow. Now.",
+      "hook_ack": "Copy, Commander. Foreign capital is {flow_verb}.",
+      "flow_verb_out": "leaving",
+      "flow_verb_in": "flowing in",
+      "flow_noun_out": "outflow",
+      "flow_noun_in": "inflow",
+      "hook_net_say": "Net {flow_noun}: {net_words} million rupees.",
+      "hook_net_cap": "Net {flow_noun}: LKR {net_num}M.",
+      "flow_sold_say": "Sold: {sell_words} million.",
+      "flow_sold_cap": "Foreign sold: LKR {sell_num}M.",
+      "flow_bought_say": "Bought: {buy_words} million.",
+      "flow_bought_cap": "Foreign bought: LKR {buy_num}M.",
+      "aspi_order": "Give me the indices.",
+      "aspi_say": "Yes sir. A S P I closed {aspi_wd} {aspi_words} percent.",
+      "aspi_cap": "Yes sir. ASPI closed {aspi_wd} {aspi_num}%.",
+      "sl20_say": "S and P S L twenty closed {sl_wd} {sl_words} percent.",
+      "sl20_cap": "S&P SL20 closed {sl_wd} {sl_num}%.",
+      "word_up": "up",
+      "word_down": "down",
+      "word_flat": "flat at",
+      "money_order": "Operator. Where is the money going? Report.",
+      "money_turnover_say": "Turnover: {turn_words} billion rupees.",
+      "money_turnover_cap": "Turnover: LKR {turn_num}B.",
+      "money_top5_say": "{top5_words} percent of it went into five stocks.",
+      "money_top5_cap": "{top5_num}% of it went into five stocks.",
+      "money_lead_say": "{lead_name} alone: {lead_words} percent.",
+      "money_lead_cap": "{lead_name} alone: {lead_num}%.",
+      "breadth_order": "Market breadth.",
+      "breadth_adv_say": "{adv_words} stocks advanced.",
+      "breadth_adv_cap": "{adv} stocks advanced.",
+      "breadth_dec_say": "{dec_words} declined.",
+      "breadth_dec_cap": "{dec} declined.",
+      "breadth_unch_say": "{unch_words} unchanged.",
+      "breadth_unch_cap": "{unch} unchanged.",
+      "close_order": "Stand by for the sector report.",
+      "close_ack": "Yes, Commander.",
+      "close_card": {
+        "text": "STAND BY",
+        "small": "SECTOR REPORT // NEXT VIDEO"
+      },
+      "end_card": {
+        "l1": "CSE // OPS ROOM",
+        "l2": "DAILY BRIEFING",
+        "l4": "NEXT VIDEO: SECTOR REPORT",
+        "l5": "FOLLOW FOR TOMORROW"
+      }
+    },
+    "v2": {
+      "open_order": "Operator. Sector report. Now.",
+      "open_ack_say": "Copy, Commander. {n_words} sectors scanned.",
+      "open_ack_cap": "Copy, Commander. {n} sectors scanned.",
+      "open_card": {
+        "text": "SECTOR REPORT",
+        "small": "{n} S&P/CSE INDUSTRY GROUPS"
+      },
+      "grid_up_say": "{up_words} sectors recorded gains.",
+      "grid_up_cap": "{up} sectors recorded gains.",
+      "grid_dn_say": "{dn_words} declined.",
+      "grid_dn_cap": "{dn} declined.",
+      "grid_fl_say": "{fl_words} unchanged.",
+      "grid_fl_cap": "{fl} unchanged.",
+      "gain_order": "Top performers. Report.",
+      "loss_order": "Decliners. Report.",
+      "gain_say": "{sector_spoken}: up {pct_words} percent.",
+      "gain_cap": "{sector_display}: up {pct_num}%.",
+      "loss_say": "{sector_spoken}: down {pct_words} percent.",
+      "loss_cap": "{sector_display}: down {pct_num}%.",
+      "gain_tag": "RECORDED GAINS // #{rank}",
+      "loss_tag": "DECLINED // #{rank}",
+      "wrap_top_say": "{sector_spoken} recorded the strongest gains.",
+      "wrap_top_cap": "{sector_display} recorded the strongest gains.",
+      "wrap_bottom_say": "{sector_spoken} came under the most selling pressure.",
+      "wrap_bottom_cap": "{sector_display} came under the most selling pressure.",
+      "wrap_signoff": "Understood. Keep monitoring. Out.",
+      "wrap_card": {
+        "text": "REPORT COMPLETE",
+        "small": "{up} GAINED // {dn} DECLINED // {fl} UNCHANGED"
+      },
+      "end_card": {
+        "l1": "CSE // OPS ROOM",
+        "l2": "SECTOR REPORT",
+        "l4": "PREVIOUS VIDEO: DAILY BRIEFING",
+        "l5": "FOLLOW FOR TOMORROW"
+      }
+    }
+  },
+  "banned_words": [
+    "lagged",
+    "lag",
+    "crash",
+    "plunge",
+    "plummet",
+    "skyrocket",
+    "moon",
+    "guaranteed",
+    "sure profit",
+    "you will make",
+    "buy now",
+    "sell now",
+    "double your money",
+    "get rich",
+    "boom"
+  ],
+  "approved_wording": [
+    "recorded gains",
+    "declined",
+    "closed lower",
+    "closed higher",
+    "came under selling pressure",
+    "advanced",
+    "unchanged",
+    "outflow",
+    "inflow",
+    "top performers",
+    "decliners"
+  ],
+  "qa": {
+    "min_duration_s": 40,
+    "max_duration_s": 59.5,
+    "max_file_mb": 14,
+    "min_lines": 8,
+    "colour_probe": {
+      "enabled": true
+    }
+  }
+}

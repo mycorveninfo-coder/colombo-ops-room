@@ -1,0 +1,49 @@
+# --- environments / dependencies ---
+venv/
+app/node_modules/
+node_modules/
+__pycache__/
+*.pyc
+# --- generated renders, audio, caches (rebuilt by run_daily.sh) ---
+bundle_final/
+bundle_check/
+daily_output/
+out-final/
+out-sample/
+out-draft/
+approved_videos/
+audio_d/
+tts_d/
+tts/
+audio/
+stills/
+stills_d/
+stills_f/
+check/
+ref/
+data/
+data_live/
+app/out/
+.cache/
+.remotion/
+*.mp4
+*.wav
+*.mp3
+*.mov
+# --- secrets: NEVER commit ---
+.env
+.env.*
+*.pem
+*.key
+secrets/
+secrets*.json
+client_secret*.json
+client_secrets*.json
+token*.json
+*token*.txt
+credentials*.json
+*.p12
+# --- misc ---
+.DS_Store
+*.log
+legacy/*.log
