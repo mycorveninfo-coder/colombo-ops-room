@@ -1,6 +1,6 @@
 # CSE Operations Room - Daily Sri Lanka Stock Market Videos
 
-> Status: **DESIGN LOCKED on 15 Dec 2026** (approved by the owner). Last updated 15 Dec 2026.
+> Status: **DESIGN LOCKED on 15 Dec 2026** (approved by the owner). Last updated 16 Dec 2026.
 
 ## In plain English (for the owner)
 
@@ -15,7 +15,7 @@ If the day's market is mostly good (index up and foreign money coming in) the wh
 
 Nothing here costs money: all tools are free and open (Remotion for individuals, FFmpeg, edge-tts, Python, Node.js, public cse.lk data).
 
-**Automatic daily run: LIVE (free) on GitHub Actions** - every weekday at 15:47 Sri Lanka time the two videos are made and checked; download them from the repo's Actions page (kept 7 days): https://github.com/mycorveninfo-coder/colombo-ops-room/actions . **Posting** to YouTube / Instagram is written but switched OFF until you create the accounts/keys - see `NEXT_PHASE_PUBLISHING.md` section 0 for the exact list.
+**Automatic daily run: LIVE (free) on GitHub Actions** - every weekday at 15:47 Sri Lanka time the two videos are made and checked; download them from the repo's Actions page (kept 7 days): https://github.com/mycorveninfo-coder/colombo-ops-room/actions . **Posting** is switched OFF. **YouTube is connected** (channel "CSE daily", private test uploads done); Instagram and Facebook still need the owner's Meta steps - see `MORNING_CHECKLIST.md` and `NEXT_PHASE_PUBLISHING.md` section 0a.
 
 ## Quick start (technical)
 
@@ -31,7 +31,7 @@ Exit codes: 0 ok, **3 = no trading day (no video - normal on weekends/holidays)*
 
 Fresh machine: `./setup_fresh.sh` (see PIPELINE_RUNBOOK.md).
 
-GitHub Actions: `.github/workflows/daily.yml` (schedule 15:47 SLT Mon-Fri, manual "Run workflow" with allow_stale / force_mode). Publishing (off): `publish/youtube_upload.py`, `publish/youtube_get_refresh_token.py`, `publish/instagram_reel.py`.
+GitHub Actions: `.github/workflows/daily.yml` (schedule 15:47 SLT Mon-Fri, manual "Run workflow" with allow_stale / force_mode). Publishing (off): `publish/youtube_upload.py`, `publish/youtube_get_refresh_token.py`, `publish/instagram_reel.py`, `publish/facebook_reel.py`.
 
 ## Document index
 
@@ -45,7 +45,8 @@ GitHub Actions: `.github/workflows/daily.yml` (schedule 15:47 SLT Mon-Fri, manua
 | `DATA_SOURCES.md` | Every cse.lk endpoint, fields, formulas, caching, holidays, run time |
 | `PIPELINE_RUNBOOK.md` | Every script, order, pinned versions, setup from scratch, runtime, QA, failure handling, GitHub Actions notes |
 | `TROUBLESHOOTING.md` | Known gaps and fixes |
-| `NEXT_PHASE_PUBLISHING.md` | Free hosting, YouTube / Instagram / TikTok requirements with official links; what YOU must create |
+| `NEXT_PHASE_PUBLISHING.md` | Free hosting, YouTube / Instagram / Facebook / TikTok requirements with official links; what YOU must create |
+| `MORNING_CHECKLIST.md` | Short numbered list of the owner's remaining steps (Meta phone check, Instagram, Facebook Page, going public) and current status |
 | `CHANGELOG.md` | Decisions with dates |
 | `REFERENCE_STYLE_ANALYSIS.md` | Measured analysis of the reference reel the style was *inspired by* (nothing copied) |
 | `skills/*.md` | Three skill drafts (daily videos / style & script rules / troubleshooting) |
@@ -71,7 +72,7 @@ GitHub Actions: `.github/workflows/daily.yml` (schedule 15:47 SLT Mon-Fri, manua
 | `audio_d/`, `tts_d/` | Generated audio and voice clips (git-ignored, rebuilt daily) |
 | `daily_output/` | Final videos (git-ignored) |
 | `.github/workflows/daily.yml` | Free daily automation on GitHub Actions (live) |
-| `publish/` | YouTube + Instagram publishing scripts (OFF until PUBLISH_ENABLED=true and secrets exist) |
+| `publish/` | YouTube + Instagram + Facebook publishing scripts (OFF until PUBLISH_ENABLED=true and secrets exist) |
 | `docs/` | This documentation (+ `docs/templates/daily.yml.example` = GitHub Actions template, inactive) |
 | `approved_videos/` | Durable copy of the two approved 15 Dec 2026 videos (git-ignored) |
 | `legacy/` | Earlier prototypes (Sinhala-era pipeline, v1 sample, drafts). Kept for history; **not used** |

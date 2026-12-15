@@ -1,4 +1,29 @@
-# NEXT PHASE - FREE AUTOMATION AND PUBLISHING (automation LIVE; publishing scripts ready but OFF - 15 Dec 2026)
+# NEXT PHASE - FREE AUTOMATION AND PUBLISHING (automation LIVE; YouTube connected; Instagram/Facebook waiting on the owner; publishing OFF - 16 Dec 2026)
+
+
+## 0a. STATUS UPDATE - 16 Dec 2026 (early morning) - read this first
+**Owner to-do for today: `docs/MORNING_CHECKLIST.md`.**
+
+| Item | Status |
+|---|---|
+| Daily automation (GitHub Actions, weekdays 15:47 SLT) | LIVE, free |
+| YouTube channel **"CSE daily"** (`UCsyXV9unJ454Rwujjl5CMaA`) | **Connected.** Secrets `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` are set in GitHub. Google OAuth app published (**In production**), so the refresh token does not expire after 7 days |
+| YouTube private test uploads | Daily Briefing https://youtu.be/Zb3Smoi8Grk · Sector Report https://youtu.be/_FurgQlIfEU (private; visible only to the owner signed in as dailyinfocse) |
+| Instagram **@dailyinfocse** | Already a **Professional** account. Blocked until the owner verifies her phone for the Meta developer account (https://developers.facebook.com/async/registration/dialog/?src=default). Then: Meta app → Instagram → *API setup with Instagram login* (Meta: "This API setup does not require a Facebook Page to be linked") → add account → Generate token → secrets `IG_USER_ID`, `IG_ACCESS_TOKEN` |
+| Facebook Page Reels | Script `publish/facebook_reel.py` added and wired into the workflow (OFF). Needs a **Facebook Page** (the Reels API publishes only to Pages), a **Page access token** for a user who can do the `CREATE_CONTENT` task on the Page, with `pages_show_list`, `pages_read_engagement`, `pages_manage_posts` → secrets `FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN`. Optional variable `FB_STATE` = `PUBLISHED` (default) or `DRAFT` (first test) |
+| GitHub Pages site (gh-pages branch) | Home https://mycorveninfo-coder.github.io/colombo-ops-room/ · Privacy https://mycorveninfo-coder.github.io/colombo-ops-room/privacy.html · Terms https://mycorveninfo-coder.github.io/colombo-ops-room/terms.html (all HTTP 200). Home page + privacy link were required to publish the Google OAuth app |
+| Publishing switch | Repo variable `PUBLISH_ENABLED` is **not set** → nothing is posted. Go public only when the owner says "go public": set `PUBLISH_ENABLED=true` and `YT_PRIVACY=public` |
+
+**Facebook Reels flow** (`publish/facebook_reel.py`, docs https://developers.facebook.com/docs/video-api/guides/reels-publishing/, Graph API latest v27.0 checked 16 Dec 2026):
+1. `POST https://graph.facebook.com/v27.0/{page-id}/video_reels` with `upload_phase=start` → `video_id`.
+2. `POST https://rupload.facebook.com/video-upload/v27.0/{video-id}` with the mp4 as the binary body and headers `Authorization: OAuth <page token>`, `offset: 0`, `file_size` (direct upload, no public hosting needed).
+3. `GET https://graph.facebook.com/v27.0/{video-id}?fields=status` until the upload phase is complete.
+4. `POST https://graph.facebook.com/v27.0/{page-id}/video_reels` with `upload_phase=finish`, `video_id`, `video_state=PUBLISHED` (or `DRAFT` when `FB_STATE=draft`), `description` and `title`.
+5. Poll `status` until `publishing_phase.publish_status` is `published` (or `draft`); errors stop that video and the step fails (the workflow continues with the other platforms).
+The token is sent in headers only and never printed. Caption = the same builder as Instagram (`common.metadata`): day's title + facts + "Not financial advice. For information only." + "Data: CSE.lk ...". Files without "QA PASS" are refused. `--dry-run` prints captions only. Results go to `publish_log.jsonl` (`platform: facebook`). Limit: 30 API-published reels per 24 h per Page.
+Test (no network): `python3 publish/facebook_reel.py --dry-run /tmp/art/daily_output`.
+
+**Workflow order and isolation:** YouTube → Instagram → Facebook. Each step runs only if `steps.run.outputs.rc == '0' && vars.PUBLISH_ENABLED == 'true'` AND its own secrets exist (`HAS_YT`, `HAS_IG`, `HAS_FB`). Each has `continue-on-error: true`, so one platform failing does not block the next.
 
 ## In plain English (what YOU, the owner, must do)
 The video factory is finished. What is left is (1) a **free place to run it every day** and (2) **permission for a program to post on your accounts**. Programs may not simply log in to YouTube/Instagram/TikTok with your password: each platform requires you to create a small "developer app" once and approve it yourself. Those steps need your own accounts and phone, so only you can do them. Order of difficulty: **YouTube (easiest) → Instagram → TikTok (hardest, optional)**.
@@ -29,7 +54,10 @@ Everything you create is saved by you; send tokens/secrets only into GitHub "Sec
 | `YT_REFRESH_TOKEN` | secret | produced once by `publish/youtube_get_refresh_token.py` after the owner signs in with the channel's Google account (OAuth consent screen must be **In production**, otherwise the token dies after 7 days) |
 | `IG_USER_ID` | secret | the Instagram professional account's user ID (returned by `GET https://graph.instagram.com/me?fields=user_id,username` with the token, or shown in the Meta App Dashboard "API setup with Instagram login") |
 | `IG_ACCESS_TOKEN` | secret | long-lived Instagram User access token (60 days) with `instagram_business_basic` + `instagram_business_content_publish`; generated in the Meta App Dashboard (Instagram → API setup with Instagram login → Generate token) for the owner's account added as an Instagram tester |
-| `PUBLISH_ENABLED` | **variable** | set to `true` only when the owner says "go" |
+| `PUBLISH_ENABLED` | **variable** | set to `true` only when the owner says "go public" |
+| `FB_PAGE_ID` | secret | numeric id of the Facebook Page |
+| `FB_PAGE_ACCESS_TOKEN` | secret | Page access token (see 0a) |
+| `FB_STATE` | variable (optional) | `PUBLISHED` (default) or `DRAFT` |
 | `YT_PRIVACY` | variable (optional) | `private` (default) → `unlisted` → `public` after a successful private test |
 | `IG_API_HOST` / `IG_UPLOAD_MODE` | variables (optional) | default `graph.instagram.com` / `release`; Facebook-Login variant: `graph.facebook.com` / `resumable` |
 `GITHUB_TOKEN` for the temporary release is provided automatically by Actions (no action needed).

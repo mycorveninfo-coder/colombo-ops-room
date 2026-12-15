@@ -37,6 +37,7 @@ jobs:
       RENDER_CONCURRENCY: "4"          # runner has 4 vCPU / 16 GB; speed only, picture unchanged
       HAS_YT: ${{ secrets.YT_CLIENT_ID != '' && secrets.YT_CLIENT_SECRET != '' && secrets.YT_REFRESH_TOKEN != '' }}
       HAS_IG: ${{ secrets.IG_USER_ID != '' && secrets.IG_ACCESS_TOKEN != '' }}
+      HAS_FB: ${{ secrets.FB_PAGE_ID != '' && secrets.FB_PAGE_ACCESS_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -136,6 +137,7 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           YT_PRIVACY: ${{ vars.YT_PRIVACY || 'private' }}
+        continue-on-error: true   # one platform failing must not block the others
         run: ./venv/bin/python publish/youtube_upload.py --all daily_output
 
       - name: Publish to Instagram (Reels)
@@ -146,7 +148,17 @@ jobs:
           IG_API_HOST: ${{ vars.IG_API_HOST || 'graph.instagram.com' }}
           IG_UPLOAD_MODE: ${{ vars.IG_UPLOAD_MODE || 'release' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # only for the temporary GitHub Release that hosts the mp4
+        continue-on-error: true
         run: ./venv/bin/python publish/instagram_reel.py --all daily_output
+
+      - name: Publish to Facebook (Page Reels)
+        if: steps.run.outputs.rc == '0' && vars.PUBLISH_ENABLED == 'true' && env.HAS_FB == 'true'
+        continue-on-error: true
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          FB_STATE: ${{ vars.FB_STATE || 'PUBLISHED' }}
+        run: ./venv/bin/python publish/facebook_reel.py --all daily_output
 
       # ---------------- keep-alive ----------------
       - name: Keep-alive (scheduled workflows in public repos stop after 60 days without activity)

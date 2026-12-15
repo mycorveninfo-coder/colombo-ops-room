@@ -1,5 +1,11 @@
 # CHANGELOG (decisions with dates)
 
+## 16 Dec 2026 (early morning) - Facebook Page Reels script; YouTube connected; morning checklist
+- YouTube: channel "CSE daily" (`UCsyXV9unJ454Rwujjl5CMaA`) connected; secrets `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` set; Google OAuth app published to production (needed the GitHub Pages home/privacy/terms pages). Private test uploads: https://youtu.be/Zb3Smoi8Grk (Daily Briefing), https://youtu.be/_FurgQlIfEU (Sector Report).
+- Added `publish/facebook_reel.py`: Facebook Page Reels via the official Graph API Reels Publishing flow (start → binary upload to rupload.facebook.com → finish with `video_state` PUBLISHED/DRAFT → poll status), Graph API v27.0. Secrets `FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN`; optional `FB_STATE`, `FB_API_VERSION`. Same caption builder as Instagram, QA PASS gate, `--dry-run`, `publish_log.jsonl`, tokens never printed. Dry-run on the 15 Dec 2026 files OK; refuses a file without QA PASS; nothing posted.
+- `.github/workflows/daily.yml`: new step "Publish to Facebook (Page Reels)" after Instagram, gated by `PUBLISH_ENABLED == 'true'` AND `HAS_FB` (both FB secrets). All three publish steps now have `continue-on-error: true` so one platform failing does not block the others. `PUBLISH_ENABLED` still unset.
+- Added `docs/MORNING_CHECKLIST.md`; updated `NEXT_PHASE_PUBLISHING.md` (new section 0a status) and `README.md`. Lock unchanged (5ac45b301a06); rendering, scripts, voices and colours untouched.
+
 ## 15 Dec 2026 (night) - Free automation live on GitHub Actions; publishing scripts (off)
 - Repo published: https://github.com/mycorveninfo-coder/colombo-ops-room (public). Git author for project commits: Colombo Ops Room <dailyinfocse@gmail.com>. Brand name "Colombo Ops Room" (not final; used only in titles/captions of the publish scripts via `BRAND_NAME`, not on screen).
 - Added `.github/workflows/daily.yml` (weekdays 10:17 UTC = 15:47 SLT; manual inputs allow_stale/force_mode; pip + node_modules/Chrome caches; exit 3 = success with notice; 7-day artifacts; keep-alive; publish steps gated by `PUBLISH_ENABLED` + secrets).
