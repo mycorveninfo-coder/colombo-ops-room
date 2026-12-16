@@ -179,7 +179,7 @@ def probe_fps(mp4):
     try:
         o = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate",
                             "-of", "csv=p=0", mp4], capture_output=True, text=True, timeout=60).stdout.strip()
-        n, d = o.splitlines()[0].strip().split("/")
+        n, d = o.splitlines()[0].strip().strip(",").split("/")[:2]
         return float(n) / float(d)
     except Exception:
         return 0.0
