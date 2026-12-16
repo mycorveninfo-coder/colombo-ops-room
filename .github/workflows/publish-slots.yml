@@ -11,8 +11,13 @@ name: publish-slots
 on:
   schedule:
     - cron: "37 13 * * 1-5"   # 19:07 SLT slot 1 (Video 1)
+    - cron: "57 13 * * 1-5"   # 19:27 SLT slot 1 backup (GitHub can delay or drop a cron; markers prevent double posts)
+    - cron: "17 14 * * 1-5"   # 19:47 SLT slot 1 backup
     - cron: "37 15 * * 1-5"   # 21:07 SLT slot 2 (Video 2)
+    - cron: "57 15 * * 1-5"   # 21:27 SLT slot 2 backup
+    - cron: "17 16 * * 1-5"   # 21:47 SLT slot 2 backup
     - cron: "11 17 * * 1-5"   # 22:41 SLT catch-up
+    - cron: "31 17 * * 1-5"   # 23:01 SLT catch-up backup
   workflow_dispatch:
     inputs:
       slot:
@@ -61,9 +66,9 @@ jobs:
         run: |
           if [ "$EVENT" = "schedule" ]; then
             case "$SCHED" in
-              "37 13 * * 1-5") SLOT=slot1 ;;
-              "37 15 * * 1-5") SLOT=slot2 ;;
-              "11 17 * * 1-5") SLOT=catchup ;;
+              "37 13 * * 1-5"|"57 13 * * 1-5"|"17 14 * * 1-5") SLOT=slot1 ;;
+              "37 15 * * 1-5"|"57 15 * * 1-5"|"17 16 * * 1-5") SLOT=slot2 ;;
+              "11 17 * * 1-5"|"31 17 * * 1-5") SLOT=catchup ;;
               *) echo "unknown schedule '$SCHED'"; exit 1 ;;
             esac
             DRY=false
