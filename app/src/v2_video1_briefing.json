@@ -134,8 +134,7 @@
   },
   {
    "start": 10.608,
-   "hero": "photo",
-   "img": "img/foreign_money_out.jpg",
+   "hero": "map",
    "card": {
     "kind": "bars",
     "tone": -1,
@@ -163,8 +162,7 @@
   },
   {
    "start": 15.506,
-   "hero": "photo",
-   "img": "img/screens_green.jpg",
+   "hero": "map",
    "line": 4,
    "end": 18.246
   },
@@ -485,8 +483,7 @@
   },
   {
    "start": 21.854,
-   "hero": "photo",
-   "img": "img/trading_floor.jpg",
+   "hero": "map",
    "card": {
     "kind": "kpi",
     "tone": -1,
@@ -501,15 +498,13 @@
   },
   {
    "start": 26.748,
-   "hero": "photo",
-   "img": "img/colombo_skyline_dusk.jpg",
+   "hero": "map",
    "line": 6,
    "end": 29.901
   },
   {
    "start": 29.901,
-   "hero": "photo",
-   "img": "img/colombo_skyline_night.jpg",
+   "hero": "map",
    "card": {
     "kind": "big",
     "tone": 0,
@@ -571,8 +566,7 @@
   },
   {
    "start": 35.968,
-   "hero": "photo",
-   "img": "img/ops_room.jpg",
+   "hero": "map",
    "line": 8,
    "end": 39.291
   },

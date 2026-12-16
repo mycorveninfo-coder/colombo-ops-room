@@ -1,0 +1,4 @@
+duration 58.29s, 60 fps, 30.9 MB, 4.24 Mb/s
+loudness -14.1 LUFS, true peak -1.4 dBTP
+mix RMS: speech -17.3 dBFS, gaps (music only) -20.8 dBFS, difference 3.5 dB
+QA PASS

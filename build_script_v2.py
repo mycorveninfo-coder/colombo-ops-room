@@ -3,7 +3,7 @@
 
 Usage:  python build_script_v2.py v1|v2 [datadir] [mode: auto|red|green]
 Reads : config/v2_config.json (wording, voices, timing, style), config/locked_config.json (data_rules only: sector aliases),
-        <datadir>/*.json, sector_map.json, assets/images/images.json
+        <datadir>/*.json, sector_map.json
 Writes: app/src/v2_<name>.json (props for the Remotion composition OPSV2), audio_d/v2_<name>.tl.json, tts_d/v2_<name>/fNN.wav
 Two voices only: OPERATOR (female) and COMMANDER (male). True numbers only; the build stops on banned words or missing data.
 """
@@ -14,7 +14,7 @@ V2=json.load(open("config/v2_config.json")); OLD=json.load(open("config/locked_c
 args=[a for a in sys.argv[1:] if not a.startswith("--")]
 which=args[0]; DD=(args[1] if len(args)>1 else "data_live").rstrip("/")+"/"; MODE_ARG=args[2] if len(args)>2 else "auto"
 EDGE=os.environ.get("EDGE_TTS_BIN","./venv/bin/edge-tts")
-TM=V2["timing"]; DR=OLD["data_rules"]; DR2=V2["data_rules"]; VO=V2["voices"]; SC=V2["script"][which]; IM=json.load(open("assets/images/images.json"))
+TM=V2["timing"]; DR=OLD["data_rules"]; DR2=V2["data_rules"]; VO=V2["voices"]; SC=V2["script"][which];
 ONES="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
 TENS="_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
 def iw(n):
@@ -69,12 +69,6 @@ def disp(n): return DR["sector_display_alias"].get(n,n)
 def spoken(n): return DR["sector_spoken_alias"].get(n,n).replace("&"," and ").replace("  "," ")
 def capname(n): return DR["sector_spoken_alias"].get(n,n).replace("&"," & ").replace("  "," ").upper()
 DAYN=T0.toordinal()
-def img(key=None,sector=None,alt=0):
-    L=IM["sectors"].get(sector) if sector else IM["topics"].get(key)
-    if not L: L=IM["fallback"]
-    f=L[(DAYN+alt)%len(L)]
-    if not os.path.exists("assets/images/%s.jpg"%f): raise SystemExit("IMAGE MISSING: "+f)
-    return "img/%s.jpg"%f
 def sector_of(symbol):
     s=smap.get(symbol)
     if not s: return None
@@ -121,17 +115,17 @@ def video1():
       L(OP,F(SC["hook_"+k]),F(SC["hook_"+k+"_cap"]),scene=dict(hero="intro")),
       L(CM,F(SC["echo_"+k]),F(SC["echo_"+k]).upper(),scene=dict(hero="map",arcs=k)),
       L(OP,F(SC["net_"+k]),F(SC["net_cap_"+k]),gap="number",scene=dict(hero="map",arcs=k,card=dict(kind="big",tone=tone,tag="CONFIRMED // FOREIGN FLOW",title="Net foreign "+("outflow" if out else "inflow"),value=("-" if out else "+")+"LKR "+v["net_num"]+"M",sub="Foreign trading · Colombo Stock Exchange",page="1/5"))),
-      L(OP,F(SC["split_"+k]),F(SC["split_cap_"+k]),gap="number",beat=True,scene=dict(hero="photo",img=img("flow_"+k),card=dict(kind="bars",tone=tone,tag="FOREIGN FLOW // EQUITY",title="Capital "+("outflow" if out else "inflow"),rows=flow_rows,sub="Net "+("-" if out else "+")+"LKR "+v["net_num"]+"M",page="1/5"))),
-      L(CM,SC["idx_order"],SC["idx_order"].upper(),scene=dict(hero="photo",img=img("indices_"+("up" if idx_tone>0 else "down" if idx_tone<0 else "flat")))),
+      L(OP,F(SC["split_"+k]),F(SC["split_cap_"+k]),gap="number",beat=True,scene=dict(hero="map",card=dict(kind="bars",tone=tone,tag="FOREIGN FLOW // EQUITY",title="Capital "+("outflow" if out else "inflow"),rows=flow_rows,sub="Net "+("-" if out else "+")+"LKR "+v["net_num"]+"M",page="1/5"))),
+      L(CM,SC["idx_order"],SC["idx_order"].upper(),scene=dict(hero="map")),
       L(OP,F(SC["idx_say"]),F(SC["idx_cap"]),gap="number",beat=True,split=", "+v["conj"],
         scene=dict(hero="map",dim=0.55,card=dict(kind="kpi",tone=sgn(a),tag="INDEX // ALL SHARE PRICE INDEX",title="ASPI",value="{:,.2f}".format(asp["value"]),change=pcts(a)+"  ("+("+" if asp["change"]>=0 else "-")+"%.2f pts)"%abs(asp["change"]),chart=ch,page="2/5")),
-        scene2=dict(hero="photo",img=img("floor"),card=dict(kind="kpi",tone=sgn(sp),tag="INDEX // S&P SL20 BLUE CHIPS",title="S&P SL20",value="{:,.2f}".format(snp["value"]),change=pcts(sp)+"  ("+("+" if snp["change"]>=0 else "-")+"%.2f pts)"%abs(snp["change"]),page="2/5"))),
-      L(CM,SC["money_order"],SC["money_order"].upper(),scene=dict(hero="photo",img=img("city"))),
+        scene2=dict(hero="map",card=dict(kind="kpi",tone=sgn(sp),tag="INDEX // S&P SL20 BLUE CHIPS",title="S&P SL20",value="{:,.2f}".format(snp["value"]),change=pcts(sp)+"  ("+("+" if snp["change"]>=0 else "-")+"%.2f pts)"%abs(snp["change"]),page="2/5"))),
+      L(CM,SC["money_order"],SC["money_order"].upper(),scene=dict(hero="map")),
       L(OP,F(SC["turn_say"]),F(SC["turn_cap"]),gap="number",split=", and",
-        scene=dict(hero="photo",img=img("city",alt=1),card=dict(kind="big",tone=0,tag="MARKET // TURNOVER",title="Total market turnover",value="LKR "+v["turn_num"]+"B",sub="Colombo Stock Exchange · "+dshort,page="3/5")),
+        scene=dict(hero="map",card=dict(kind="big",tone=0,tag="MARKET // TURNOVER",title="Total market turnover",value="LKR "+v["turn_num"]+"B",sub="Colombo Stock Exchange · "+dshort,page="3/5")),
         scene2=dict(hero="map",dim=0.45,card=dict(kind="list",tone=0,tag="MONEY // TOP 5 BY TURNOVER",title=v["top5_num"]+"% of turnover in five stocks",rows=[dict(t=tk(x["symbol"]),name=short(x["name"]),share=round(100*x["turnover"]/mkt,1),p=r2(x["pct"])) for x in topn],hi=-1,page="3/5"))),
-      L(OP,F(SC["lead_say"]),F(SC["lead_cap"]),gap="number",beat=True,optional=1,scene=dict(hero="photo",img=img(sector=lead_sec) if lead_sec else img("floor"),card=dict(kind="big",tone=sgn(t1["pct"]),tag="TOP TURNOVER // "+tk(t1["symbol"]),title=short(t1["name"]),value="%.1f%% of turnover"%sh1,sub="Share price "+pcts(t1["pct"])+" today",page="3/5"))),
-      L(CM,SC["breadth_order"],SC["breadth_order"].upper(),scene=dict(hero="photo",img=img("ops"))),
+      L(OP,F(SC["lead_say"]),F(SC["lead_cap"]),gap="number",beat=True,optional=1,scene=dict(hero="map",card=dict(kind="big",tone=sgn(t1["pct"]),tag="TOP TURNOVER // "+tk(t1["symbol"]),title=short(t1["name"]),value="%.1f%% of turnover"%sh1,sub="Share price "+pcts(t1["pct"])+" today",page="3/5"))),
+      L(CM,SC["breadth_order"],SC["breadth_order"].upper(),scene=dict(hero="map")),
       L(OP,F(SC["breadth_say"]),F(SC["breadth_cap"]),gap="number",beat=True,scene=dict(hero="map",dim=0.5,card=dict(kind="breadth",tone=sgn(adv-dec),tag="MARKET // BREADTH",title="Advancers vs decliners",adv=adv,dec=dec,unch=unch,page="4/5"))),
       L(CM,F(SC["close_order"]),F(SC["close_cap"]),scene=dict(hero="map",dim=0.6,card=dict(kind="summary",tone=-1 if mode=="red" else 1,tag="COMMAND // SUMMARY",title="Today at the CSE",rows=[dict(t=("Foreign outflow" if out else "Foreign inflow"),v=("-" if out else "+")+"LKR "+v["net_num"]+"M",tone=tone),dict(t="ASPI",v=pcts(a),tone=sgn(a)),dict(t="Top 5 share of turnover",v=v["top5_num"]+"%",tone=0)],page="5/5"))),
       L(OP,SC["signoff"],SC["signoff"].upper(),scene=dict(hero="globe_out")),
@@ -158,18 +152,18 @@ def video2():
            L(OP,F(SC["count_say"]),F(SC["count_cap"]),gap="number",beat=True,scene=dict(hero="grid",tiles=tiles,up=len(up),dn=len(dn),fl=fl))]
     g3=[s for s in ss if sgn(s["percentage"])>0][:N]; d3=[s for s in ss[::-1] if sgn(s["percentage"])<0][:N]
     THEN=["","Then","And"]
-    lines.append(L(CM,SC["gain_order"],SC["gain_order"].upper(),scene=dict(hero="photo",img=img("indices_up"))))
+    lines.append(L(CM,SC["gain_order"],SC["gain_order"].upper(),scene=dict(hero="map")))
     if not g3: lines.append(L(OP,SC["gain_none"],SC["gain_none"].upper(),gap="number",scene=dict(hero="grid",tiles=tiles,up=len(up),dn=len(dn),fl=fl)))
     for i,s in enumerate(g3):
         w=dict(sector=spoken(s["name"]),SECTOR=capname(s["name"]),pct_words=dw(s["percentage"],2),pct_num=num(abs(s["percentage"]),2),then=THEN[i] if i<len(THEN) else "And",THEN=(THEN[i] if i<len(THEN) else "And").upper())
         say=F(SC["gain_first"] if i==0 else SC["gain_next"],**w); cp=F(SC["gain_first_cap"] if i==0 else SC["gain_next_cap"],**w)
-        lines.append(L(OP,say,cp,gap="number",beat=(i==len(g3)-1),optional=(2 if i==2 else 0),scene=dict(hero="photo",img=img(sector=s["name"]),card=dict(kind="sector",tone=1,tag="RECORDED GAINS // #%d"%(i+1),title=disp(s["name"]),value=pcts(s["percentage"]),mv=movers(s["name"]),page="%d/%d"%(i+1,len(g3))))))
-    lines.append(L(CM,SC["loss_order"],SC["loss_order"].upper(),scene=dict(hero="photo",img=img("indices_down"))))
+        lines.append(L(OP,say,cp,gap="number",beat=(i==len(g3)-1),optional=(2 if i==2 else 0),scene=dict(hero="map",card=dict(kind="sector",tone=1,tag="RECORDED GAINS // #%d"%(i+1),title=disp(s["name"]),value=pcts(s["percentage"]),mv=movers(s["name"]),page="%d/%d"%(i+1,len(g3))))))
+    lines.append(L(CM,SC["loss_order"],SC["loss_order"].upper(),scene=dict(hero="map")))
     if not d3: lines.append(L(OP,SC["loss_none"],SC["loss_none"].upper(),gap="number",scene=dict(hero="grid",tiles=tiles,up=len(up),dn=len(dn),fl=fl)))
     for i,s in enumerate(d3):
         w=dict(sector=spoken(s["name"]),SECTOR=capname(s["name"]),pct_words=dw(s["percentage"],2),pct_num=num(abs(s["percentage"]),2),then=THEN[i] if i<len(THEN) else "And",THEN=(THEN[i] if i<len(THEN) else "And").upper())
         say=F(SC["loss_first"] if i==0 else SC["loss_next"],**w); cp=F(SC["loss_first_cap"] if i==0 else SC["loss_next_cap"],**w)
-        lines.append(L(OP,say,cp,gap="number",beat=(i==len(d3)-1),optional=(1 if i==2 else 0),scene=dict(hero="photo",img=img(sector=s["name"]),card=dict(kind="sector",tone=-1,tag="SELLING PRESSURE // #%d"%(i+1),title=disp(s["name"]),value=pcts(s["percentage"]),mv=movers(s["name"]),page="%d/%d"%(i+1,len(d3))))))
+        lines.append(L(OP,say,cp,gap="number",beat=(i==len(d3)-1),optional=(1 if i==2 else 0),scene=dict(hero="map",card=dict(kind="sector",tone=-1,tag="SELLING PRESSURE // #%d"%(i+1),title=disp(s["name"]),value=pcts(s["percentage"]),mv=movers(s["name"]),page="%d/%d"%(i+1,len(d3))))))
     top_part=(spoken(g3[0]["name"])+" strongest") if g3 else "No sector in the green"
     TOP_CAP=(capname(g3[0]["name"])+" STRONGEST") if g3 else "NO SECTOR IN THE GREEN"
     bottom_part=(spoken(d3[0]["name"])+" weakest") if d3 else "no sector down"

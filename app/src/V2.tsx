@@ -1,6 +1,6 @@
 // V2.tsx - CSE Operations Room, DESIGN V2 (redesign-v2 branch, sample for owner approval, 16 Dec 2026)
 // Opening: night 3D Earth (NASA Black Marble + Blue Marble, public domain) with typed green title, then a fly-in to Sri Lanka.
-// Body: big Sri Lanka (about 45% of frame height, shifted up), framed photo panels (Ken Burns), light rounded cards, small captions.
+// Body: big Sri Lanka (about 45% of frame height, shifted up), light rounded cards, small captions.
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, Easing, Img, staticFile, delayRender, continueRender, random } from "remotion";
 import * as THREE from "three";
@@ -138,20 +138,6 @@ const IslandMap: React.FC<{ pl: Place; op: number; dim: number; arcs?: string; a
       {arcs && <ArcCanvas cx={cx} cy={cy} arcs={arcs} arcT={arcT} t={t} op={op} />}
       <div style={{ position: "absolute", left: cx + 18, top: cy - 16, font: "600 24px 'Chakra Petch'", color: "#fff", letterSpacing: 3, textShadow: "0 2px 8px #000", background: "rgba(5,12,24,0.55)", padding: "2px 10px", borderRadius: 8 }}>COLOMBO</div>
     </AbsoluteFill>
-  );
-};
-
-// ---------------- photo panel ----------------
-const PhotoPanel: React.FC<{ src: string; k: number; op: number; inK: number; top: number; h: number; seed: string }> = ({ src, k, op, inK, top, h, seed }) => {
-  const dir = random(seed) > 0.5 ? 1 : -1;
-  const sc = 1.08 + 0.12 * k, tx = dir * 30 * (k - 0.5), ty = -20 * k;
-  return (
-    <div style={{ position: "absolute", left: 60, top, width: 960, height: h, borderRadius: 28, overflow: "hidden", opacity: op, transform: "scale(" + (0.94 + 0.06 * inK) + ")",
-      boxShadow: "0 16px 40px rgba(0,0,0,0.6), 0 0 0 2px rgba(255,255,255,0.16)" }}>
-      <Img src={staticFile(src)} style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", objectFit: "cover", willChange: "transform", transform: "translate(" + tx + "px," + ty + "px) scale(" + sc + ")" }} />
-      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,0.0) 55%, rgba(0,0,0,0.45) 100%)" }} />
-      <div style={{ position: "absolute", right: 18, bottom: 14, font: "500 17px 'Chakra Petch'", color: "rgba(255,255,255,0.65)", letterSpacing: 2 }}>ILLUSTRATIVE IMAGE</div>
-    </div>
   );
 };
 
@@ -306,18 +292,17 @@ export const OpsV2: React.FC<any> = (P) => {
     globeOutline = LK.filter((_, i) => i % 2 === 0).map(([lo, la], i) => { const v = sph(la, lo); if (v.dot(camDir) < 0.1) return ""; const p = proj(cam!, la, lo); return (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1); }).join("") + "Z";
   }
   // ---- scene layers ----
-  const dimOf = (s: any) => (s.hero === "photo" ? 0.85 : s.hero === "grid" ? 0.8 : s.dim || 0);
+  const dimOf = (s: any) => (s.hero === "grid" ? 0.8 : s.dim || 0);
   const dim = prev ? lerp(dimOf(prev), dimOf(cur), kin) : dimOf(cur);
   const arcsS = cur.arcs || (prev && prev.arcs && kin < 1 ? prev.arcs : null);
   const arcScene = scenes.find((s) => s.arcs); const arcT = arcScene ? interpolate(t, [arcScene.start, arcScene.start + 1.6], [0, 1], cl) : 0;
   const layer = (s: any, op: number, inK: number) => {
     if (!s || op <= 0) return null;
     const k = sk(s); const out: any[] = [];
-    if (s.hero === "photo" && s.img) out.push(<PhotoPanel key={"p" + s.start} src={s.img} k={k} op={op} inK={inK} top={S.photo_top} h={S.photo_h} seed={s.img} />);
     if (s.hero === "grid") out.push(<Grid key={"g" + s.start} tiles={s.tiles} k={k} op={op} />);
     if (s.hero === "grid") out.push(<CardShell key={"gc" + s.start} tone={0} top={1568} bottom op={op} inK={inK} tag="SECTOR BOARD // 20 SECTORS" foot={P.foot}>
       <div style={{ display: "flex", justifyContent: "space-around", marginTop: 14 }}>{[["UP", s.up, UP], ["DOWN", s.dn, DOWN], ["FLAT", s.fl, FLAT]].map(([l, v, c]: any) => <div key={l} style={{ textAlign: "center" }}><div style={{ font: "800 64px 'JetBrains Mono'", color: c, textShadow: "0 0 1px #000" }}>{v}</div><div style={{ font: "700 22px Orbitron", color: "#fff", letterSpacing: 3 }}>{l}</div></div>)}</div></CardShell>);
-    if (s.card) out.push(<Card key={"c" + s.start} c={s.card} top={s.hero === "photo" ? S.card_top_photo : 1568} bottom={s.hero !== "photo"} op={op} inK={inK} k={k} foot={P.foot} />);
+    if (s.card) out.push(<Card key={"c" + s.start} c={s.card} top={1568} bottom op={op} inK={inK} k={k} foot={P.foot} />);
     return out;
   };
   const prevOp = prev ? 1 - kin : 0;

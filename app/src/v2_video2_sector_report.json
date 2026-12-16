@@ -217,15 +217,13 @@
   },
   {
    "start": 13.856,
-   "hero": "photo",
-   "img": "img/screens_green.jpg",
+   "hero": "map",
    "line": 3,
    "end": 15.936
   },
   {
    "start": 15.936,
-   "hero": "photo",
-   "img": "img/sector_insurance.jpg",
+   "hero": "map",
    "card": {
     "kind": "sector",
     "tone": 1,
@@ -270,8 +268,7 @@
   },
   {
    "start": 20.459,
-   "hero": "photo",
-   "img": "img/sector_software.jpg",
+   "hero": "map",
    "card": {
     "kind": "sector",
     "tone": 1,
@@ -290,8 +287,7 @@
   },
   {
    "start": 23.981,
-   "hero": "photo",
-   "img": "img/sector_commercial_services.jpg",
+   "hero": "map",
    "card": {
     "kind": "sector",
     "tone": 1,
@@ -324,15 +320,13 @@
   },
   {
    "start": 28.384,
-   "hero": "photo",
-   "img": "img/screens_red.jpg",
+   "hero": "map",
    "line": 7,
    "end": 32.007
   },
   {
    "start": 32.007,
-   "hero": "photo",
-   "img": "img/sector_telecoms.jpg",
+   "hero": "map",
    "card": {
     "kind": "sector",
     "tone": -1,
@@ -360,8 +354,7 @@
   },
   {
    "start": 36.314,
-   "hero": "photo",
-   "img": "img/sector_energy.jpg",
+   "hero": "map",
    "card": {
     "kind": "sector",
     "tone": -1,
@@ -393,8 +386,7 @@
   },
   {
    "start": 39.474,
-   "hero": "photo",
-   "img": "img/sector_consumer_durables.jpg",
+   "hero": "map",
    "card": {
     "kind": "sector",
     "tone": -1,

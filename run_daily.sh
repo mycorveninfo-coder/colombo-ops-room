@@ -28,7 +28,7 @@ if [ $RC -ne 0 ]; then log "STOP (exit $RC) - no video will be made today."; exi
 
 DESIGN="${DESIGN:-v2}"
 if [ "$DESIGN" = "v2" ]; then
-  # ---------------- DESIGN V2 (approved redesign, 16 Dec 2026): 3D Earth, big island, photo panels, 2 voices, new music ----------------
+  # ---------------- DESIGN V2 (approved redesign, 16 Dec 2026): 3D Earth, big island, 2 voices, new music ----------------
   log "3/8 [v2] build scripts, timelines and voices (edge-tts)"
   for v in v1 v2; do "$PY" build_script_v2.py $v "$DATA" auto; done
   if [ "${DRY_RUN:-0}" = "1" ]; then log "DRY RUN finished: scripts/timelines/voices built, nothing rendered."; exit 0; fi
