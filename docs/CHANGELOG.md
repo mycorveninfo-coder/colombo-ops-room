@@ -1,5 +1,13 @@
 # CHANGELOG (decisions with dates)
 
+## 16 Dec 2026 (afternoon) - DESIGN V2 sample on branch redesign-v2 (NOT merged, waiting for owner approval)
+- Owner asked for a redesign to match the reference "operations room" reels (approved change list, 16 Dec 2026). The 15 Dec lock (5ac45b301a06) is superseded only once she approves.
+- New: opening on a night 3D Earth (NASA Black Marble/Blue Marble, three.js) with typed green "DATE / OPERATIONS ROOM / UPDATE" then a fly-in; two voices only (operator Aria +12 %/-4 Hz, commander Christopher +2 %/-14 Hz, brighter radio filter); commander gives full-sentence orders and closes with 3 facts + "Keep every counter under close watch."; operator opens "Sir," and signs off "Yes, sir. Monitoring all sectors."
+- Original 122 BPM C minor music bed with mid/high content and true stereo; ducks about 5 dB under speech and rises in gaps; final -14 LUFS, true peak <= -1.0 dBTP.
+- Sri Lanka close-up (NASA imagery) at 45 % of frame height, centred, 110 px above the middle, no tilt; brighter scenes, light rounded cards, small captions, photo panels from a 29-image library (assets/images, see LICENSES.md).
+- 60 fps, H.264 capped at 5 Mb/s, AAC 192k stereo. Files: config/v2_config.json, build_script_v2.py, make_audio_v2.py, app/src/V2.tsx, encode_final_v2.py, qa_check_v2.py, sync_public_v2.sh, docs/DESIGN_V2.md. run_daily.sh uses DESIGN=v2 by default on this branch (DESIGN=v1 = old design). daily.yml unchanged.
+- Samples: out-v2/video1_briefing_v2.mp4, out-v2/video2_sector_report_v2.mp4 (15 Dec 2026 data, red day), both QA PASS. Nothing published.
+
 ## 16 Dec 2026 (morning) - Instagram + Facebook connected via the Facebook Page token; safe tests; weekly token check
 - Meta's "Instagram Login" setup now needs a business portfolio → switched to the **Facebook Login route**: Page "CSE daily" (`1544717868717458`) created, @dailyinfocse (`17841471311046806`) linked to it, one never-expiring Page token for both (app "Colombo Ops Room Publisher", `2141674370044547`).
 - `publish/instagram_reel.py` rewritten for `graph.facebook.com/v21.0` with the Page token (`IG_ACCESS_TOKEN`); polls `status_code`; new `--no-publish` (container to FINISHED, no `media_publish`); temporary release now removed even when a video fails; `--refresh-token` removed (Instagram-Login only).
