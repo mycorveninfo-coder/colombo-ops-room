@@ -100,10 +100,10 @@ Everything is idempotent: re-running overwrites today's outputs.
 Workflow: `.github/workflows/daily.yml` in https://github.com/mycorveninfo-coder/colombo-ops-room (public repo → standard runners are free).
 - **Schedule:** `17 10 * * 1-5` (UTC) = **15:47 SLT, Monday-Friday**. Off the :00 minute because GitHub delays/drops jobs at the top of the hour. On a holiday the run ends green with the notice "No trading day" (exit 3 = success, no files).
 - **Manual run:** Actions tab → daily-videos → "Run workflow" (inputs `allow_stale` = test on non-fresh data / market not closed, `force_mode` = auto|red|green). Or API: `POST /repos/mycorveninfo-coder/colombo-ops-room/actions/workflows/daily.yml/dispatches` with `{"ref":"main","inputs":{"allow_stale":"false","force_mode":"auto"}}`.
-- **Steps:** checkout → setup-python 3.13 (pip cache) → setup-node 24 → apt ffmpeg + fontconfig → fonts to ~/.fonts → venv from `requirements.txt` → cache `app/node_modules` (incl. Remotion's Chrome) keyed on `package-lock.json` → `npm ci` + `remotion browser ensure` on cache miss → `./run_daily.sh` (TZ=Asia/Colombo, RENDER_CONCURRENCY=4) with a summary in the run page → artifact `daily-videos-<run_id>` (2 mp4 + .qa.txt + .timeline.json + run_daily.log), **kept 7 days** → publish steps (OFF) → keep-alive.
+- **Steps:** checkout → setup-python 3.13 (pip cache) → setup-node 24 → apt ffmpeg + fontconfig → fonts to ~/.fonts → venv from `requirements.txt` → cache `app/node_modules` (incl. Remotion's Chrome) keyed on `package-lock.json` → `npm ci` + `remotion browser ensure` on cache miss → `./run_daily.sh` (TZ=Asia/Colombo, RENDER_CONCURRENCY=4) with a summary in the run page → artifact `daily-videos-<run_id>` (2 mp4 + .qa.txt + .timeline.json + run_daily.log), **kept 7 days** → keep-alive. (The old publish steps inside this workflow were removed on 16 Dec 2026; publishing is timed, see "Timed publishing" below.)
 - **Exit codes:** 3 → success + notice; 4/5/1 → red run (GitHub emails the repo owner); log uploaded as `run-log-<run_id>`.
 - **Keep-alive:** if the last commit is ≥ 45 days old the job commits `.github/keepalive.txt` (author colombo-ops-room-bot <dailyinfocse@gmail.com>) so GitHub does not disable the schedule after 60 days of inactivity.
-- **Publishing gates:** "Publish to YouTube" runs only if repo **variable** `PUBLISH_ENABLED` = `true` AND secrets `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` exist; "Publish to Instagram" only if `PUBLISH_ENABLED` = `true` AND `IG_USER_ID`, `IG_ACCESS_TOKEN` exist. Nothing is set today → nothing is posted. Optional variables: `YT_PRIVACY` (default private), `IG_UPLOAD_MODE` (default release). Since 16 Dec 2026 Instagram uses graph.facebook.com with the Facebook Page token (see NEXT_PHASE_PUBLISHING.md 0b).
+- **Publishing:** done later by the separate workflow `publish-slots.yml` (see "Timed publishing" below), not by this job.
 - **Network check (15 Dec 2026):** cse.lk answered all calls from the GitHub runner (fetch 29 s, no 403/429) and edge-tts produced all voices (8 s). No blocking observed. If that changes: run on the box with cron (below) - same scripts.
 - **Box fallback (cron):** `47 15 * * 1-5 cd /workspace/cse-ops-room && TZ=Asia/Colombo ./run_daily.sh >> daily.log 2>&1`.
 - Never put secrets in the repo; use Settings → Secrets and variables → Actions.
@@ -114,3 +114,26 @@ CSE publishes the foreign-flow table (`dailyMarketSummery`) later than the index
 Step 1b (`check_dates.py --wait`) checks that the foreign row's `tradeDate` equals the trading date. If not, it refetches every 3 minutes for up to 75 minutes. If the row never arrives, the run stops with exit code 5 (`FOREIGN_DATA_NOT_READY`) and makes no video, so a previous day's foreign figures are never shown.
 The same step checks that marketSummery, snpData, allSectors, topGainers and tradeSummary are dated on the trading date (`DATE_MISMATCH`, exit 5). The QA gate repeats the date check on a snapshot saved as `daily_output/<date>_data/`.
 Settings: `FOREIGN_RETRY_S` (default 180), `FOREIGN_WAIT_MAX_S` (default 4500). The cron stays at 15:47 SLT.
+
+## Timed publishing (LIVE since 16 Dec 2026, owner approved automatic public posting)
+Workflow `.github/workflows/publish-slots.yml` (**publish-slots**) + script `publish/publish_slot.py`. Free, public repo.
+
+| Slot | Cron (UTC) | SLT | Posts |
+|---|---|---|---|
+| slot 1 | `37 13 * * 1-5` | 19:07 Mon-Fri | Video 1 Daily Briefing, to YouTube Shorts (public), Instagram Reel, Facebook Page Reel |
+| slot 2 | `37 15 * * 1-5` | 21:07 Mon-Fri | Video 2 Sector Report, to the same three platforms |
+| catch-up | `11 17 * * 1-5` | 22:41 Mon-Fri | anything from today still missing (keeps at least 90 min between Video 1 and Video 2) |
+
+Why these times: Sri Lankan guides put the weekday evening peak at 18:00-20:00 / 18:00-21:00 (W3 Media Agency, "Best times to post on social media in Sri Lanka 2025"; Tectera, "Best time to post on Instagram in Sri Lanka": weekdays 18:00-21:00 for Reels). South-Asian YouTube Shorts guidance gives 19:00-21:00 (IST = SLT), and Facebook evenings 19:00-21:00. 19:07 is inside the peak and normally after the render; 21:07 is at the end of the peak, 2 h later.
+
+What a slot does:
+1. Stops if repo variable `PUBLISH_ENABLED` is not `true`, or the date is before 17 Dec 2026 (`PUBLISH_FIRST_DATE`).
+2. Finds today's (SLT) daily-videos runs on `main`. If the render is still running or has not started (GitHub cron delay), it checks again every 2 min until a cut-off: slot 1 20:45, slot 2 22:30, catch-up 23:15 SLT. Still unfinished at the cut-off: the job fails (red X, email).
+3. No trading day / holiday (render made no artifact) or failed render: skips quietly (green).
+4. Downloads artifact `daily-videos-<run_id>` and checks the slot's video: file date = today, `QA PASS`, timeline `asOf` = today, 60 fps (design v2). Otherwise it is not posted.
+5. For each platform it creates the marker tag `published/<date>/<video>/<platform>` BEFORE uploading, then uploads, then marks it done. A marker that exists is never posted again (safe re-runs). If an upload fails the job turns red and the marker stays, so it is not retried blindly: check the platform, and delete the marker tag only if the video is really not there.
+6. If slot 1 missed Video 1 (very late render), slot 2 posts Video 1 first and waits so Video 2 follows at least 90 min later.
+
+Manual run: Actions, publish-slots, Run workflow. It is a **dry run by default** (finds, downloads and checks the files, prints titles/captions, posts nothing, writes no markers). Inputs: `slot` (slot1/slot2/catchup), `dry_run` (default true), `date` (dry run only, to look at an earlier day).
+Switches (repo variables): `PUBLISH_ENABLED` = `true`, `YT_PRIVACY` = `public`, `FB_STATE` (default PUBLISHED), `IG_UPLOAD_MODE` (default release). To pause all posting set `PUBLISH_ENABLED` to `false`.
+Dry-run tests 16 Dec 2026 (16 Dec v2 render artifact of run 49773001271): slot1 49790831154, slot2 49791080058, catchup 49791097098, slot1 without date 49791119086. All success, nothing posted.

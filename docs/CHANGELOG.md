@@ -1,5 +1,13 @@
 # CHANGELOG (decisions with dates)
 
+## 16 Dec 2026 (evening) - Automatic PUBLIC publishing at two evening slots
+- Owner approved automatic public posting ("make it automatically go to publish ... publish those two videos in those two time ... go automatically").
+- New workflow `.github/workflows/publish-slots.yml` + `publish/publish_slot.py`: **Video 1 at 19:07 SLT, Video 2 at 21:07 SLT, catch-up 22:41 SLT**, Mon-Fri, to YouTube Shorts (public), Instagram Reels and the Facebook Page "CSE daily". The daily render workflow no longer publishes (its publish steps removed).
+- Safety: waits for a late render (cut-offs 20:45 / 22:30 / 23:15 SLT); skips quietly on holidays or failed renders; checks file date, QA PASS, timeline date and 60 fps (refuses old-design 30 fps videos, e.g. the 16 Dec 16:29 SLT scheduled render, which ran old code); marker tags `published/<date>/<video>/<platform>` prevent double posting; nothing before 17 Dec 2026. Manual runs are dry runs by default.
+- `publish/common.py`: titles/descriptions now understand design v2 timelines (they crashed with `KeyError: 'shots'` before).
+- Repo variables set: `PUBLISH_ENABLED` = `true`, `YT_PRIVACY` = `public` (16 Dec 2026, 17:29 SLT).
+- Dry runs on GitHub (nothing posted): 49790831154 (slot1), 49791080058 (slot2), 49791097098 (catchup), 49791119086 (slot1, today).
+
 ## 16 Dec 2026 (late afternoon) - Fix: stale foreign-flow figures
 - Problem: GitHub test run 49773001271 (16 Dec 2026 data, started 15:47 SLT) showed the 15 Dec foreign figures (-402.5M net, sold 480.9M, bought 78.4M). Cause: cse.lk `dailyMarketSummery` (foreign purchases/sales, each row carries `tradeDate`) is published later than the index/turnover data; at 15:47 SLT its newest row was still 15 Dec. The code took the first row (`[0][0]`) without checking its date. At 16:39 SLT the 16 Dec row was present (bought 56.4M, sold 246.3M, net -190.0M).
 - Fix: new `check_dates.py --wait` (step 1b in `run_daily.sh`): the foreign row must be dated on the trading date (aspiData date). If it is not yet published, `dailyMarketSummery` is refetched every 3 min for up to 75 min (`FOREIGN_RETRY_S`, `FOREIGN_WAIT_MAX_S`). If still missing, the run stops with exit 5 `FOREIGN_DATA_NOT_READY` and no video is made - never an older day's figures. Every other dated source (marketSummery, snpData, allSectors, topGainers, tradeSummary) must also match the trading date, else exit 5 `DATE_MISMATCH`.

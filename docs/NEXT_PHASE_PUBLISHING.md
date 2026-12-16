@@ -1,4 +1,4 @@
-# NEXT PHASE - FREE AUTOMATION AND PUBLISHING (automation LIVE; YouTube, Instagram and Facebook connected and tested privately; publishing OFF - 16 Dec 2026)
+# NEXT PHASE - FREE AUTOMATION AND PUBLISHING (automation LIVE; YouTube, Instagram and Facebook connected and tested privately; publishing OFF - 16 Dec 2026; SUPERSEDED: timed public publishing LIVE from 17 Dec 2026, see PIPELINE_RUNBOOK "Timed publishing")
 
 
 ## 0b. STATUS UPDATE - 16 Dec 2026 (morning) - CURRENT STATE, read this first

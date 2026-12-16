@@ -16,7 +16,7 @@ If the day's market is mostly good (index up and foreign money coming in) the wh
 
 Nothing here costs money: all tools are free and open (Remotion for individuals, FFmpeg, edge-tts, Python, Node.js, public cse.lk data).
 
-**Automatic daily run: LIVE (free) on GitHub Actions** - every weekday at 15:47 Sri Lanka time the two videos are made and checked; download them from the repo's Actions page (kept 7 days): https://github.com/mycorveninfo-coder/colombo-ops-room/actions . **Posting** is switched OFF. **YouTube is connected** (channel "CSE daily", private test uploads done); Instagram and Facebook are connected too (safe tests: Facebook draft, Instagram prepared but not published) - see `MORNING_CHECKLIST.md` and `NEXT_PHASE_PUBLISHING.md` section 0b.
+**Automatic daily run: LIVE (free) on GitHub Actions** - every weekday at 15:47 Sri Lanka time the two videos are made and checked; download them from the repo's Actions page (kept 7 days): https://github.com/mycorveninfo-coder/colombo-ops-room/actions . **Posting is ON and automatic since 16 Dec 2026** (owner approved): Video 1 Daily Briefing goes out at **19:07 SLT** and Video 2 Sector Report at **21:07 SLT**, Monday-Friday, to YouTube Shorts (public), Instagram Reels @dailyinfocse and Facebook Reels on the Page "CSE daily"; a catch-up run at 22:41 SLT posts anything a slot missed. First posting day: Thu 17 Dec 2026. **YouTube is connected** (channel "CSE daily", private test uploads done); Instagram and Facebook are connected too (safe tests: Facebook draft, Instagram prepared but not published) - see `MORNING_CHECKLIST.md` and `NEXT_PHASE_PUBLISHING.md` section 0b.
 
 ## Quick start (technical)
 
@@ -32,7 +32,7 @@ Exit codes: 0 ok, **3 = no trading day (no video - normal on weekends/holidays)*
 
 Fresh machine: `./setup_fresh.sh` (see PIPELINE_RUNBOOK.md).
 
-GitHub Actions: `.github/workflows/daily.yml` (schedule 15:47 SLT Mon-Fri, manual "Run workflow" with allow_stale / force_mode). Publishing (off): `publish/youtube_upload.py`, `publish/youtube_get_refresh_token.py`, `publish/instagram_reel.py`, `publish/facebook_reel.py`.
+GitHub Actions: `.github/workflows/daily.yml` (schedule 15:47 SLT Mon-Fri, manual "Run workflow" with allow_stale / force_mode). Timed publishing: `.github/workflows/publish-slots.yml` + `publish/publish_slot.py`. Platform scripts: `publish/youtube_upload.py`, `publish/youtube_get_refresh_token.py`, `publish/instagram_reel.py`, `publish/facebook_reel.py`.
 
 ## Document index
 
@@ -73,7 +73,7 @@ GitHub Actions: `.github/workflows/daily.yml` (schedule 15:47 SLT Mon-Fri, manua
 | `audio_d/`, `tts_d/` | Generated audio and voice clips (git-ignored, rebuilt daily) |
 | `daily_output/` | Final videos (git-ignored) |
 | `.github/workflows/daily.yml` | Free daily automation on GitHub Actions (live) |
-| `publish/` | YouTube + Instagram + Facebook publishing scripts (OFF until PUBLISH_ENABLED=true and secrets exist) |
+| `publish/` | YouTube + Instagram + Facebook publishing scripts, plus `publish_slot.py` (timed slots, marker tags) |
 | `docs/` | This documentation (+ `docs/templates/daily.yml.example` = GitHub Actions template, inactive) |
 | `approved_videos/` | Durable copy of the two approved 15 Dec 2026 videos (git-ignored) |
 | `legacy/` | Earlier prototypes (Sinhala-era pipeline, v1 sample, drafts). Kept for history; **not used** |
