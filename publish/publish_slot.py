@@ -27,7 +27,10 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "mycorveninfo-coder/colombo-ops-room"
 RENDER_WF = "daily.yml"
 VIDEOS = {"slot1": "video1_briefing", "slot2": "video2_sector_report"}
 PLATFORMS = ("youtube", "instagram", "facebook")
-FIRST_DATE = os.environ.get("PUBLISH_FIRST_DATE", "2026-12-17")   # first day that may be posted (16 Dec render used old design)
+FIRST_DATE = os.environ.get("PUBLISH_FIRST_DATE", "2026-12-16")   # first day that may be posted (owner: start today, 16 Dec 2026)
+# On 16 Dec 2026 only the fresh v2 render started 17:33 SLT (run 49792070043) or later runs may be posted.
+# Older runs that day: 49773001271 (redesign-v2 branch, stale 15 Dec foreign figures) and 49780838407 (old design, 30 fps).
+MIN_RUN_ID = {"2026-12-16": 49792070043}
 POLL_S = int(os.environ.get("PUBLISH_POLL_S", "120"))
 # give-up times (SLT, minutes after midnight) when today's render is still running / not started
 CUTOFF = {"slot1": 20 * 60 + 45, "slot2": 22 * 60 + 30, "catchup": 23 * 60 + 15}
@@ -121,12 +124,12 @@ def marker_update(date, video, platform, status):
 
 # ---------------- finding today's render ----------------
 def render_runs(date, dry=False):
-    """daily-videos runs created on <date> (SLT). Live: only runs of main. Dry run: any branch (test renders)."""
+    """daily-videos runs created on <date> (SLT), on main only, and not older than MIN_RUN_ID for that date."""
     runs = gh_api("GET", "/actions/workflows/%s/runs?per_page=60" % RENDER_WF).get("workflow_runs", [])
     out = []
     for r in runs:
         d = utc(r["created_at"]).astimezone(SLT).date().isoformat()
-        if d == date and (dry or r.get("head_branch") == "main"):
+        if d == date and r.get("head_branch") == "main" and r["id"] >= MIN_RUN_ID.get(date, 0):
             out.append(r)
     return out
 
@@ -218,20 +221,10 @@ def locate(date, slot, dry, video):
     dest = os.path.join(ROOT, "publish_dl")
     while True:
         runs = render_runs(date, dry)
-        if dry:   # newest successful artifact of that day that holds the slot's video in design v2 (60 fps)
-            good_all = sorted([r for r in runs if r["status"] == "completed" and r["conclusion"] == "success" and artifacts_of(r["id"])],
-                              key=lambda r: r["created_at"], reverse=True)
-            for r in good_all:
-                od = download(r["id"], dest)
-                if verify(od, video, date)[0]:
-                    log("dry run: using render run %d (branch %s, %s)" % (r["id"], r["head_branch"], r["event"]))
-                    return od, "run %d" % r["id"]
-            if good_all:
-                r = good_all[0]
-                log("dry run: no v2 artifact found; using newest artifact, run %d (branch %s)" % (r["id"], r["head_branch"]))
-                return download(r["id"], dest), "run %d" % r["id"]
-            return None, "dry run: no successful render artifact for %s" % date
+        active_now = [r for r in runs if r["status"] != "completed"]
         good = [r for r in runs if r["status"] == "completed" and r["conclusion"] == "success" and artifacts_of(r["id"])]
+        if good and active_now and max(r["created_at"] for r in active_now) > max(r["created_at"] for r in good):
+            good = []   # a newer render is still running: wait for it
         if good:
             r = sorted(good, key=lambda r: r["created_at"])[-1]
             log("today's render: run %d (%s, started %s SLT)" % (r["id"], r["event"], utc(r["created_at"]).astimezone(SLT).strftime("%H:%M")))
