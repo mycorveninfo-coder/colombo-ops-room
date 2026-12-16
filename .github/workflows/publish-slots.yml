@@ -33,9 +33,9 @@ permissions:
   contents: write   # create the published/* marker tags
   actions: read     # find today's daily-videos run and download its artifact
 
-concurrency:
-  group: publish-slots      # slot jobs never overlap (a late slot 1 finishes before slot 2 starts)
-  cancel-in-progress: false
+# No concurrency group on purpose: GitHub cancels a PENDING run when a newer run joins the same group, which could
+# drop a slot. Overlap is harmless: each (date, video, platform) is claimed by creating its marker tag, and GitHub
+# rejects creating a tag that already exists, so only one job can post it.
 
 jobs:
   publish:
