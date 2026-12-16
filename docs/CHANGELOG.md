@@ -1,5 +1,11 @@
 # CHANGELOG (decisions with dates)
 
+## 16 Dec 2026 (17:32 SLT) - Public posting starts TODAY (owner request)
+- Owner: start today, Video 1 at 19:07 and Video 2 at 21:07 SLT.
+- Fresh v2 render on main started 17:33 SLT: run 49792070043, finished 18:12 SLT, success. Foreign-flow row dated 2026-12-16 (bought 56.4M, sold 246.3M, net outflow LKR 190.0M); ASPI 20976.09 (-0.07%); both QA PASS, 60 fps.
+- `publish/publish_slot.py`: first publishing day moved to 2026-12-16. On 16 Dec only render runs on main with id >= 49792070043 are eligible, so 49773001271 (stale 15 Dec foreign figures) and 49780838407 (old design) can never be picked. Dry runs now use the same selection as live runs. If a newer render is still running, the slot waits for it.
+- Dry runs (nothing posted), all picked run 49792070043: slot1 49800230189, slot2 49800254196, catchup 49800276616.
+
 ## 16 Dec 2026 (evening) - Automatic PUBLIC publishing at two evening slots
 - Owner approved automatic public posting ("make it automatically go to publish ... publish those two videos in those two time ... go automatically").
 - New workflow `.github/workflows/publish-slots.yml` + `publish/publish_slot.py`: **Video 1 at 19:07 SLT, Video 2 at 21:07 SLT, catch-up 22:41 SLT**, Mon-Fri, to YouTube Shorts (public), Instagram Reels and the Facebook Page "CSE daily". The daily render workflow no longer publishes (its publish steps removed).
