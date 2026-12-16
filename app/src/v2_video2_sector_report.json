@@ -1,0 +1,505 @@
+{
+ "name": "v2_video2_sector_report",
+ "video": "v2",
+ "mode": "red",
+ "fps": 60,
+ "total": 58.322,
+ "lines": [
+  {
+   "i": 0,
+   "role": "OPERATOR",
+   "cap": "SIR, THE SECTOR BOARD IS IN. 20 SECTORS SCANNED.",
+   "start": 0.6,
+   "dur": 3.625,
+   "clip": 0
+  },
+  {
+   "i": 1,
+   "role": "COMMANDER",
+   "cap": "GIVE ME THE FULL PICTURE. HOW MANY FINISHED IN THE GREEN?",
+   "start": 4.525,
+   "dur": 3.406,
+   "clip": 1
+  },
+  {
+   "i": 2,
+   "role": "OPERATOR",
+   "cap": "14 SECTORS RECORDED GAINS, SIR. 5 DECLINED, 1 UNCHANGED.",
+   "start": 8.231,
+   "dur": 5.145,
+   "clip": 2
+  },
+  {
+   "i": 3,
+   "role": "COMMANDER",
+   "cap": "NOW RANK THE STRONGEST SECTORS.",
+   "start": 13.976,
+   "dur": 1.78,
+   "clip": 3
+  },
+  {
+   "i": 4,
+   "role": "OPERATOR",
+   "cap": "YES, SIR. INSURANCE LED, UP 2.42%.",
+   "start": 16.056,
+   "dur": 4.173,
+   "clip": 4
+  },
+  {
+   "i": 5,
+   "role": "OPERATOR",
+   "cap": "THEN SOFTWARE & SERVICES, UP 2.03%.",
+   "start": 20.579,
+   "dur": 3.172,
+   "clip": 5
+  },
+  {
+   "i": 6,
+   "role": "OPERATOR",
+   "cap": "AND COMMERCIAL & PROFESSIONAL SERVICES, UP 1.77%.",
+   "start": 24.101,
+   "dur": 3.804,
+   "clip": 6
+  },
+  {
+   "i": 7,
+   "role": "COMMANDER",
+   "cap": "AND THE OTHER SIDE. WHO CAME UNDER SELLING PRESSURE?",
+   "start": 28.504,
+   "dur": 3.323,
+   "clip": 7
+  },
+  {
+   "i": 8,
+   "role": "OPERATOR",
+   "cap": "TELECOMMUNICATION SERVICES, SIR, DOWN 0.62%.",
+   "start": 32.127,
+   "dur": 3.956,
+   "clip": 8
+  },
+  {
+   "i": 9,
+   "role": "OPERATOR",
+   "cap": "THEN ENERGY, DOWN 0.57%.",
+   "start": 36.434,
+   "dur": 2.81,
+   "clip": 9
+  },
+  {
+   "i": 10,
+   "role": "OPERATOR",
+   "cap": "AND CONSUMER DURABLES & APPAREL, DOWN 0.08%.",
+   "start": 39.594,
+   "dur": 3.715,
+   "clip": 10
+  },
+  {
+   "i": 11,
+   "role": "COMMANDER",
+   "cap": "INSURANCE STRONGEST, TELECOMMUNICATION SERVICES WEAKEST, 5 OF 20 IN THE RED. KEEP EVERY COUNTER UNDER CLOSE WATCH.",
+   "start": 43.909,
+   "dur": 8.136,
+   "clip": 11
+  },
+  {
+   "i": 12,
+   "role": "OPERATOR",
+   "cap": "YES, SIR. MONITORING ALL SECTORS.",
+   "start": 52.344,
+   "dur": 3.028,
+   "clip": 12
+  }
+ ],
+ "scenes": [
+  {
+   "start": 0.0,
+   "hero": "intro",
+   "line": 0,
+   "end": 4.405
+  },
+  {
+   "start": 4.405,
+   "hero": "map",
+   "scan": true,
+   "line": 1,
+   "end": 8.111
+  },
+  {
+   "start": 8.111,
+   "hero": "grid",
+   "tiles": [
+    {
+     "name": "Insurance",
+     "pct": 2.42
+    },
+    {
+     "name": "Software & Services",
+     "pct": 2.03
+    },
+    {
+     "name": "Commercial & Professional Services",
+     "pct": 1.77
+    },
+    {
+     "name": "Food & Staples Retailing",
+     "pct": 1.77
+    },
+    {
+     "name": "Health Care Equipment & Services",
+     "pct": 1.38
+    },
+    {
+     "name": "Automobiles & Components",
+     "pct": 0.99
+    },
+    {
+     "name": "Utilities",
+     "pct": 0.74
+    },
+    {
+     "name": "Consumer Services",
+     "pct": 0.62
+    },
+    {
+     "name": "Real Estate Mgmt & Development",
+     "pct": 0.57
+    },
+    {
+     "name": "Diversified Financials",
+     "pct": 0.38
+    },
+    {
+     "name": "Capital Goods",
+     "pct": 0.37
+    },
+    {
+     "name": "Materials",
+     "pct": 0.22
+    },
+    {
+     "name": "Retailing",
+     "pct": 0.16
+    },
+    {
+     "name": "Food, Beverage & Tobacco",
+     "pct": 0.03
+    },
+    {
+     "name": "Household & Personal Products",
+     "pct": 0.0
+    },
+    {
+     "name": "Transportation",
+     "pct": -0.01
+    },
+    {
+     "name": "Banks",
+     "pct": -0.06
+    },
+    {
+     "name": "Consumer Durables & Apparel",
+     "pct": -0.08
+    },
+    {
+     "name": "Energy",
+     "pct": -0.57
+    },
+    {
+     "name": "Telecommunication Services",
+     "pct": -0.62
+    }
+   ],
+   "up": 14,
+   "dn": 5,
+   "fl": 1,
+   "line": 2,
+   "end": 13.856
+  },
+  {
+   "start": 13.856,
+   "hero": "map",
+   "line": 3,
+   "end": 15.936
+  },
+  {
+   "start": 15.936,
+   "hero": "map",
+   "card": {
+    "kind": "sector",
+    "tone": 1,
+    "tag": "RECORDED GAINS // #1",
+    "title": "Insurance",
+    "value": "+2.42%",
+    "mv": {
+     "g": [
+      {
+       "t": "SCAP",
+       "p": 8.25
+      },
+      {
+       "t": "COOP",
+       "p": 3.23
+      },
+      {
+       "t": "AAIC",
+       "p": 1.37
+      }
+     ],
+     "d": [
+      {
+       "t": "ATL",
+       "p": -3.6
+      },
+      {
+       "t": "JINS",
+       "p": -0.26
+      },
+      {
+       "t": "CINS.X",
+       "p": -0.17
+      }
+     ],
+     "n": 14
+    },
+    "page": "1/3"
+   },
+   "line": 4,
+   "end": 20.459
+  },
+  {
+   "start": 20.459,
+   "hero": "map",
+   "card": {
+    "kind": "sector",
+    "tone": 1,
+    "tag": "RECORDED GAINS // #2",
+    "title": "Software & Services",
+    "value": "+2.03%",
+    "mv": {
+     "g": [],
+     "d": [],
+     "n": 1
+    },
+    "page": "2/3"
+   },
+   "line": 5,
+   "end": 23.981
+  },
+  {
+   "start": 23.981,
+   "hero": "map",
+   "card": {
+    "kind": "sector",
+    "tone": 1,
+    "tag": "RECORDED GAINS // #3",
+    "title": "Commercial & Professional Services",
+    "value": "+1.77%",
+    "mv": {
+     "g": [
+      {
+       "t": "EML",
+       "p": 4.35
+      }
+     ],
+     "d": [
+      {
+       "t": "PARA",
+       "p": -6.22
+      },
+      {
+       "t": "EXT",
+       "p": -0.91
+      }
+     ],
+     "n": 5
+    },
+    "page": "3/3"
+   },
+   "line": 6,
+   "end": 28.384
+  },
+  {
+   "start": 28.384,
+   "hero": "map",
+   "line": 7,
+   "end": 32.007
+  },
+  {
+   "start": 32.007,
+   "hero": "map",
+   "card": {
+    "kind": "sector",
+    "tone": -1,
+    "tag": "SELLING PRESSURE // #1",
+    "title": "Telecommunication Services",
+    "value": "-0.62%",
+    "mv": {
+     "g": [],
+     "d": [
+      {
+       "t": "DIAL",
+       "p": -0.85
+      },
+      {
+       "t": "SLTL",
+       "p": -0.23
+      }
+     ],
+     "n": 2
+    },
+    "page": "1/3"
+   },
+   "line": 8,
+   "end": 36.314
+  },
+  {
+   "start": 36.314,
+   "hero": "map",
+   "card": {
+    "kind": "sector",
+    "tone": -1,
+    "tag": "SELLING PRESSURE // #2",
+    "title": "Energy",
+    "value": "-0.57%",
+    "mv": {
+     "g": [],
+     "d": [
+      {
+       "t": "LGL.X",
+       "p": -3.06
+      },
+      {
+       "t": "LGL",
+       "p": -1.87
+      },
+      {
+       "t": "LIOC",
+       "p": -0.2
+      }
+     ],
+     "n": 3
+    },
+    "page": "2/3"
+   },
+   "line": 9,
+   "end": 39.474
+  },
+  {
+   "start": 39.474,
+   "hero": "map",
+   "card": {
+    "kind": "sector",
+    "tone": -1,
+    "tag": "SELLING PRESSURE // #3",
+    "title": "Consumer Durables & Apparel",
+    "value": "-0.08%",
+    "mv": {
+     "g": [
+      {
+       "t": "TAP",
+       "p": 3.57
+      },
+      {
+       "t": "DPL",
+       "p": 1.53
+      },
+      {
+       "t": "GREG",
+       "p": 0.91
+      }
+     ],
+     "d": [
+      {
+       "t": "MGT",
+       "p": -0.6
+      },
+      {
+       "t": "HEXP",
+       "p": -0.18
+      }
+     ],
+     "n": 8
+    },
+    "page": "3/3"
+   },
+   "line": 10,
+   "end": 43.789
+  },
+  {
+   "start": 43.789,
+   "hero": "map",
+   "dim": 0.6,
+   "card": {
+    "kind": "summary",
+    "tone": -1,
+    "tag": "COMMAND // SECTOR SUMMARY",
+    "title": "Sector board \u00b7 15 DEC 2026",
+    "rows": [
+     {
+      "t": "Strongest: Insurance",
+      "v": "+2.42%",
+      "tone": 1
+     },
+     {
+      "t": "Most pressure: Telecommunication Services",
+      "v": "-0.62%",
+      "tone": -1
+     },
+     {
+      "t": "Sectors up / down / flat",
+      "v": "14 / 5 / 1",
+      "tone": 0
+     }
+    ],
+    "page": "5/5"
+   },
+   "line": 11,
+   "end": 52.224
+  },
+  {
+   "start": 52.224,
+   "hero": "globe_out",
+   "line": 12,
+   "end": 55.722
+  },
+  {
+   "start": 55.722,
+   "hero": "end",
+   "line": -1,
+   "end": 58.322
+  }
+ ],
+ "title": [
+  "15 DECEMBER 2026",
+  "OPERATIONS ROOM",
+  "SECTOR UPDATE"
+ ],
+ "asOf": "15 DEC 2026 14:57 SLT",
+ "dshort": "15 DEC 2026",
+ "foot": {
+  "src": "CSE DAILY // OPS ROOM",
+  "when": "15 DEC 2026 14:57 SLT"
+ },
+ "end": {
+  "next": "PREVIOUS VIDEO: DAILY BRIEFING"
+ },
+ "fly": {
+  "start": 2.4,
+  "end": 4
+ },
+ "style": {
+  "up": "#2ED32E",
+  "down": "#E0353C",
+  "flat": "#8d96a6",
+  "terminal_green": "#39FF6A",
+  "cyan": "#3EE6FF",
+  "text": "#EEF3F7",
+  "map_height_frac": 0.45,
+  "map_center_y": 850,
+  "card_top_map": 1290,
+  "card_top_photo": 1112,
+  "photo_top": 380,
+  "photo_h": 700,
+  "caption_top": 120
+ }
+}

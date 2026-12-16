@@ -48,3 +48,8 @@ credentials*.json
 *.log
 legacy/*.log
 publish_log.jsonl
+
+# design v2: app/public is rebuilt from assets/ by sync_public_v2.sh
+app/public/
+bundle_v2/
+out-v2/work/

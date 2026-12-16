@@ -1,3 +1,4 @@
+> **DESIGN V2 IS LOCKED (16 Dec 2026, owner approved, NO images).** The daily run uses design v2 by default (`DESIGN=v2`). Lock file: `config/v2_config.json`, SHA-256 `6ead8173f7cf9a3ca5750f984e4785d09e2bf9f49e29914770ee8fa87e3c227c`. It replaces the 15 Dec 2026 design (hash 5ac45b301a06), which is kept only for `DESIGN=v1`. Full rules: `docs/DESIGN_V2.md`. The text below describes the old 15 Dec design where it differs.
 # PIPELINE RUNBOOK
 
 ## In plain English
