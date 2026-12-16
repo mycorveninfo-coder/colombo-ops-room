@@ -22,6 +22,9 @@ if [ "${SKIP_FETCH:-0}" != "1" ]; then
   "$PY" fetch_data.py "$DATA" && "$PY" fetch_turnover.py "$DATA"
 else log "1/8 fetch skipped (SKIP_FETCH=1)"; fi
 
+log "1b/8 date check: every source must be dated on the trading date; wait for the foreign-flow row (dailyMarketSummery) if CSE has not published it yet"
+"$PY" check_dates.py "$DATA" --wait
+
 log "2/8 data sanity + trading-day check"
 set +e; "$PY" check_data.py "$DATA"; RC=$?; set -e
 if [ $RC -ne 0 ]; then log "STOP (exit $RC) - no video will be made today."; exit $RC; fi
@@ -55,11 +58,12 @@ PYEOF
   log "7/8 [v2] encode final files (H.264 <= 5 Mb/s + AAC stereo)"
   for n in $NAMES; do "$PY" encode_final_v2.py "$OUTDIR/work/$n.silent.mp4" "audio_d/v2_$n.mix.wav" "$OUTDIR/${DAY}_$n.mp4" >/dev/null; done
   rm -rf "$OUTDIR/work"
-  log "8/8 [v2] QA gate"
+  log "8/8 [v2] QA gate (incl. data-date re-check against the data snapshot)"
   FAILED=0
+  mkdir -p "$OUTDIR/${DAY}_data" && cp "$DATA"/*.json "$OUTDIR/${DAY}_data/"
   for n in $NAMES; do
-    if ! "$PY" qa_check_v2.py "$OUTDIR/${DAY}_$n.mp4" $n | tee "$OUTDIR/${DAY}_$n.qa.txt"; then mv "$OUTDIR/${DAY}_$n.mp4" "$OUTDIR/${DAY}_$n.FAILED_QA.mp4"; FAILED=1; fi
     cp "app/src/v2_$n.json" "$OUTDIR/${DAY}_$n.timeline.json"
+    if ! DATA_DIR="$OUTDIR/${DAY}_data" "$PY" qa_check_v2.py "$OUTDIR/${DAY}_$n.mp4" $n | tee "$OUTDIR/${DAY}_$n.qa.txt"; then mv -f "$OUTDIR/${DAY}_$n.mp4" "$OUTDIR/${DAY}_$n.FAILED_QA.mp4"; FAILED=1; fi
   done
   ls -la "$OUTDIR"
   if [ $FAILED -ne 0 ]; then log "QA FAILED - do not publish. See docs/TROUBLESHOOTING.md"; exit 1; fi

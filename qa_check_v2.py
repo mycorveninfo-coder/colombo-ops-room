@@ -49,4 +49,26 @@ for sc in T["scenes"]:
     if c["kind"] in ("kpi","sector"):
         n=num(c["change"] if c["kind"]=="kpi" else c["value"])
         if n is not None and sg(n)!=c["tone"]: fail("card %s tone %d but number %s"%(c["title"],c["tone"],n))
+
+# data dates: every cse.lk source (incl. the foreign-flow row) must be dated on the trading date (16 Dec 2026 fix)
+DD=os.environ.get("DATA_DIR","data_live").rstrip("/")+"/"
+try:
+    import datetime as _dt
+    _tz=_dt.timezone(_dt.timedelta(hours=5,minutes=30))
+    _day=lambda ms: _dt.datetime.fromtimestamp(ms/1000,_tz).date()
+    _T=_day(json.load(open(DD+"aspiData.json"))["timestamp"])
+    _rows=[x for g in json.load(open(DD+"dailyMarketSummery.json")) for x in (g if isinstance(g,list) else [g]) if isinstance(x,dict) and x.get("tradeDate")]
+    _fr=[x for x in _rows if _day(x["tradeDate"])==_T]
+    if not _fr: fail("foreign flow (dailyMarketSummery) has no row for the trading date %s"%_T)
+    else:
+        _net=(_fr[0]["equityForeignPurchase"]-_fr[0]["equityForeignSales"])/1e6
+        _txt=json.dumps(T)
+        if T.get("video")=="v1" and ("%.1fM"%abs(_net)) not in _txt: fail("Video 1 does not show the trading day's net foreign flow %.1fM"%_net)
+    for _n,_k in (("marketSummery","tradeDate"),("snpData","timestamp")):
+        if _day(json.load(open(DD+_n+".json"))[_k])!=_T: fail("%s is not dated on the trading date %s"%(_n,_T))
+    _td=_dt.datetime.strptime(T["asOf"].split(" SLT")[0].title(),"%d %b %Y %H:%M").date()
+    if _td!=_T: fail("timeline asOf %s != trading date %s"%(_td,_T))
+    notes.append("data dates: trading date %s, foreign-flow row %s"%( _T, _day(_fr[0]["tradeDate"]) if _fr else "MISSING"))
+except FileNotFoundError as e:
+    notes.append("data dates: source files not available for re-check (%s)"%e)
 print("\n".join(notes)); print("QA FAIL: "+"; ".join(fails) if fails else "QA PASS"); sys.exit(1 if fails else 0)

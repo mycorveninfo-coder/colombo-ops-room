@@ -1,5 +1,12 @@
 # CHANGELOG (decisions with dates)
 
+## 16 Dec 2026 (late afternoon) - Fix: stale foreign-flow figures
+- Problem: GitHub test run 49773001271 (16 Dec 2026 data, started 15:47 SLT) showed the 15 Dec foreign figures (-402.5M net, sold 480.9M, bought 78.4M). Cause: cse.lk `dailyMarketSummery` (foreign purchases/sales, each row carries `tradeDate`) is published later than the index/turnover data; at 15:47 SLT its newest row was still 15 Dec. The code took the first row (`[0][0]`) without checking its date. At 16:39 SLT the 16 Dec row was present (bought 56.4M, sold 246.3M, net -190.0M).
+- Fix: new `check_dates.py --wait` (step 1b in `run_daily.sh`): the foreign row must be dated on the trading date (aspiData date). If it is not yet published, `dailyMarketSummery` is refetched every 3 min for up to 75 min (`FOREIGN_RETRY_S`, `FOREIGN_WAIT_MAX_S`). If still missing, the run stops with exit 5 `FOREIGN_DATA_NOT_READY` and no video is made - never an older day's figures. Every other dated source (marketSummery, snpData, allSectors, topGainers, tradeSummary) must also match the trading date, else exit 5 `DATE_MISMATCH`.
+- `build_script_v2.py` (and old `build_script.py`) now pick the foreign row by trading date and stop if it is missing.
+- `qa_check_v2.py` re-checks the dates against a snapshot of the data saved in `daily_output/<date>_data/`, checks the timeline date, and checks that Video 1 shows the trading day's net foreign flow. Cron unchanged (15:47 SLT): the run now waits for the data instead.
+- Tested render-free (DRY_RUN): fresh data OK; simulated stale foreign data stops (exit 5) or waits and continues once the row appears; mismatched source date stops.
+
 ## 16 Dec 2026 (evening) - DESIGN V2 APPROVED and LOCKED, no images; merged to main
 - Owner (Sir) approved the redesign-v2 samples with one change: **no images** ("images make it unprofessional"). Photo panels removed; those scenes now show the big Sri Lanka map with the cards. assets/images deleted. Everything else unchanged (audio of the finals is byte-identical to the approved samples).
 - Local finals: out-v2/video1_briefing_v2_final.mp4 (58.29 s) and video2_sector_report_v2_final.mp4 (58.32 s), 60 fps, -14.1 LUFS, true peak -1.4 / -1.3 dBTP, QA PASS.

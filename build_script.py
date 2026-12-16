@@ -32,7 +32,14 @@ def sgn(x): return 1 if r2(x)>0 else (-1 if r2(x)<0 else 0)   # THE colour rule:
 def num(x,d): return ("%."+str(d)+"f")%x
 # ---------- data ----------
 J=lambda n: json.load(open(DD+n+".json"))
-asp=J("aspiData"); snp=J("snpData"); ms=J("marketSummery"); dm=J("dailyMarketSummery")[0][0]; ch=[x["v"] for x in J("chartData")]
+asp=J("aspiData"); snp=J("snpData"); ms=J("marketSummery"); dms=J("dailyMarketSummery")
+_tz=dt.timezone(dt.timedelta(hours=5,minutes=30))
+# foreign flow row = the row dated on the trading date (aspiData date), never simply the first row (16 Dec 2026 fix)
+_rows=[x for g in dms for x in (g if isinstance(g,list) else [g]) if isinstance(x,dict) and x.get("tradeDate")]
+_T=dt.datetime.fromtimestamp(asp["timestamp"]/1000,_tz).date()
+_m=[x for x in _rows if dt.datetime.fromtimestamp(x["tradeDate"]/1000,_tz).date()==_T]
+if not _m: raise SystemExit("FOREIGN_DATA_NOT_READY: dailyMarketSummery has no row for the trading date %s - refusing to use another day's foreign figures"%_T)
+dm=_m[0]; dms=[[dm]]+[[x] for x in sorted([x for x in _rows if dt.datetime.fromtimestamp(x["tradeDate"]/1000,_tz).date()<_T],key=lambda x:-x["tradeDate"])[:1]]; ch=[x["v"] for x in J("chartData")]
 secs=[x for x in J("allSectors") if x["name"] not in DR["excluded_index_names"]]
 ts=J("tradeSummary")["reqTradeSummery"]; tl_lead=J("turnoverLeaders"); smap=json.load(open("sector_map.json"))
 tz=dt.timezone(dt.timedelta(hours=5,minutes=30))

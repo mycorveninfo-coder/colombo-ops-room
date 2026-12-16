@@ -108,3 +108,9 @@ Workflow: `.github/workflows/daily.yml` in https://github.com/mycorveninfo-coder
 - **Box fallback (cron):** `47 15 * * 1-5 cd /workspace/cse-ops-room && TZ=Asia/Colombo ./run_daily.sh >> daily.log 2>&1`.
 - Never put secrets in the repo; use Settings → Secrets and variables → Actions.
 - Runner differences vs the box: ffmpeg 6.1.1 (Ubuntu) instead of 7.1.6, Python 3.13 from setup-python. Output verified equivalent (see CHANGELOG 15 Dec night: identical script/timeline, whole-video SSIM 0.986, loudness -15.0 LUFS both).
+
+## Foreign-flow date check (added 16 Dec 2026)
+CSE publishes the foreign-flow table (`dailyMarketSummery`) later than the index data: on 16 Dec 2026 it was still showing 15 Dec at 15:47 SLT and had the 16 Dec row by 16:39 SLT.
+Step 1b (`check_dates.py --wait`) checks that the foreign row's `tradeDate` equals the trading date. If not, it refetches every 3 minutes for up to 75 minutes. If the row never arrives, the run stops with exit code 5 (`FOREIGN_DATA_NOT_READY`) and makes no video, so a previous day's foreign figures are never shown.
+The same step checks that marketSummery, snpData, allSectors, topGainers and tradeSummary are dated on the trading date (`DATE_MISMATCH`, exit 5). The QA gate repeats the date check on a snapshot saved as `daily_output/<date>_data/`.
+Settings: `FOREIGN_RETRY_S` (default 180), `FOREIGN_WAIT_MAX_S` (default 4500). The cron stays at 15:47 SLT.

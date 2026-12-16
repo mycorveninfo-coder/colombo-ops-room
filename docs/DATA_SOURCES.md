@@ -19,7 +19,7 @@ Note: these are unofficial/undocumented endpoints used by the CSE site; use them
 | `snpData` | - | `value`, `change`, `percentage` | S&P SL20 card |
 | `marketSummery` (sic) | - | `tradeVolume` (= **turnover in LKR**; yes, the name is misleading), `shareVolume`, `trades` | total turnover (B), validity |
 | `marketStatus` | - | `status` ("Market Closed") | must contain "closed" or exit 4 |
-| `dailyMarketSummery` | - | `[0][0].equityForeignPurchase`, `equityForeignSales` (LKR) | foreign flow |
+| `dailyMarketSummery` | - | the row whose `tradeDate` = trading date: `equityForeignPurchase`, `equityForeignSales` (LKR) | foreign flow (published later than the index data; the run waits for it) |
 | `tradeSummary` | - | `reqTradeSummery[]`: `symbol`, `name`, `percentageChange`, `price`, `turnover`, `sharevolume`, `tradevolume`, `crossingVolume` | breadth, stock movers, top-5 candidates, losers |
 | `allSectors` | - | `name`, `percentage`, `indexValue`, `change` (22 rows: 20 sectors + "S&P SL20" + "ALL SHARE PRICE INDEX") | sector grid & ranking |
 | `chartData` | `symbol=ASPI&chartId=1&period=1` | list of `{d: ms, v: value}` (1-minute points, ≈ 297) | ASPI intraday line |
