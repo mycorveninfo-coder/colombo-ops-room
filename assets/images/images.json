@@ -1,0 +1,97 @@
+{
+ "_about": "Image library for design v2. All images generated for this project with an AI image tool (Grok Bot GenerateImage), 16 Dec 2026. No logos, no text, no real identifiable people. See LICENSES.md. The renderer picks: topic images for flow/indices/turnover/breadth; sector images by CSE sector name. Lists = alternatives, picked by trading date.",
+ "topics": {
+  "flow_out": [
+   "foreign_money_out"
+  ],
+  "flow_in": [
+   "foreign_money_in"
+  ],
+  "indices_down": [
+   "screens_red"
+  ],
+  "indices_up": [
+   "screens_green"
+  ],
+  "indices_flat": [
+   "trading_floor"
+  ],
+  "floor": [
+   "trading_floor"
+  ],
+  "city": [
+   "colombo_skyline_night",
+   "colombo_skyline_dusk"
+  ],
+  "ops": [
+   "ops_room"
+  ]
+ },
+ "sectors": {
+  "Energy": [
+   "sector_energy"
+  ],
+  "Materials": [
+   "sector_materials"
+  ],
+  "Capital Goods": [
+   "sector_capital_goods"
+  ],
+  "Commercial & Professional Services": [
+   "sector_commercial_services"
+  ],
+  "Transportation": [
+   "sector_transportation"
+  ],
+  "Automobiles & Components": [
+   "sector_automobiles"
+  ],
+  "Consumer Durables & Apparel": [
+   "sector_consumer_durables"
+  ],
+  "Consumer Services": [
+   "sector_consumer_services"
+  ],
+  "Retailing": [
+   "sector_retailing"
+  ],
+  "Food & Staples Retailing": [
+   "sector_food_staples_retailing"
+  ],
+  "Food, Beverage & Tobacco": [
+   "sector_food_beverage",
+   "sector_tea_plantations"
+  ],
+  "Household & Personal Products": [
+   "sector_household_products"
+  ],
+  "Health Care Equipment & Services": [
+   "sector_healthcare"
+  ],
+  "Banks": [
+   "sector_banks"
+  ],
+  "Diversified Financials": [
+   "sector_diversified_financials"
+  ],
+  "Insurance": [
+   "sector_insurance"
+  ],
+  "Software & Services": [
+   "sector_software"
+  ],
+  "Telecommunication Services": [
+   "sector_telecoms"
+  ],
+  "Utilities": [
+   "sector_utilities"
+  ],
+  "Real Estate Management&Development": [
+   "sector_real_estate"
+  ]
+ },
+ "fallback": [
+  "trading_floor",
+  "colombo_skyline_night"
+ ]
+}

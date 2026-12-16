@@ -4,15 +4,17 @@
   "type": "module",
   "scripts": {},
   "dependencies": {
-    "remotion": "4.0.380",
+    "@remotion/bundler": "4.0.380",
     "@remotion/cli": "4.0.380",
     "@remotion/renderer": "4.0.380",
-    "@remotion/bundler": "4.0.380",
+    "@types/three": "0.170.0",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "remotion": "4.0.380",
+    "three": "0.170.0"
   },
   "devDependencies": {
-    "typescript": "5.6.3",
-    "@types/react": "19.1.0"
+    "@types/react": "19.1.0",
+    "typescript": "5.6.3"
   }
 }
