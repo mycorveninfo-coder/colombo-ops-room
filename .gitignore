@@ -53,3 +53,4 @@ publish_log.jsonl
 app/public/
 bundle_v2/
 out-v2/work/
+publish_dl/

@@ -1,7 +1,7 @@
 # Daily CSE "Colombo Ops Room" videos on a free GitHub-hosted runner (public repo).
 # Docs: docs/PIPELINE_RUNBOOK.md (section 8) and docs/NEXT_PHASE_PUBLISHING.md
 # Schedule is UTC: 17 10 * * 1-5 = 15:47 Asia/Colombo, Monday-Friday (off the :00 minute on purpose).
-# Publishing steps exist but are OFF unless the repo VARIABLE PUBLISH_ENABLED == 'true' AND the secrets exist.
+# This workflow only MAKES the videos. Publishing happens later in publish-slots.yml (19:07 and 21:07 SLT), gated by repo variable PUBLISH_ENABLED.
 name: daily-videos
 
 on:
@@ -20,7 +20,7 @@ on:
         default: auto
 
 permissions:
-  contents: write   # keep-alive commit (+ optional release asset for Instagram video_url mode)
+  contents: write   # keep-alive commit
 
 concurrency:
   group: daily-videos
@@ -129,35 +129,8 @@ jobs:
           path: run_daily.log
           if-no-files-found: ignore
 
-      # ---------------- publishing (OFF by default) ----------------
-      - name: Publish to YouTube
-        if: steps.run.outputs.rc == '0' && vars.PUBLISH_ENABLED == 'true' && env.HAS_YT == 'true'
-        env:
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          YT_PRIVACY: ${{ vars.YT_PRIVACY || 'private' }}
-        continue-on-error: true   # one platform failing must not block the others
-        run: ./venv/bin/python publish/youtube_upload.py --all daily_output
-
-      - name: Publish to Instagram (Reels)
-        if: steps.run.outputs.rc == '0' && vars.PUBLISH_ENABLED == 'true' && env.HAS_IG == 'true'
-        env:
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          IG_UPLOAD_MODE: ${{ vars.IG_UPLOAD_MODE || 'release' }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # only for the temporary GitHub Release that hosts the mp4
-        continue-on-error: true
-        run: ./venv/bin/python publish/instagram_reel.py --all daily_output
-
-      - name: Publish to Facebook (Page Reels)
-        if: steps.run.outputs.rc == '0' && vars.PUBLISH_ENABLED == 'true' && env.HAS_FB == 'true'
-        continue-on-error: true
-        env:
-          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
-          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
-          FB_STATE: ${{ vars.FB_STATE || 'PUBLISHED' }}
-        run: ./venv/bin/python publish/facebook_reel.py --all daily_output
+      # Publishing is NOT done here any more (since 16 Dec 2026): the timed workflow publish-slots.yml posts
+      # Video 1 at 19:07 SLT and Video 2 at 21:07 SLT from the artifact uploaded above.
 
       # ---------------- keep-alive ----------------
       - name: Keep-alive (scheduled workflows in public repos stop after 60 days without activity)

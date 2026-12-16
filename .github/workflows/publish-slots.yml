@@ -1,0 +1,100 @@
+# Timed PUBLIC publishing of the daily CSE Operations Room videos (added 16 Dec 2026, owner approved automatic posting).
+# The daily-videos workflow only MAKES the videos (artifact daily-videos-<run_id>). This workflow posts them:
+#   19:07 SLT  slot 1  -> Video 1 Daily Briefing  -> YouTube Shorts, Instagram Reels, Facebook Page "CSE daily" Reels
+#   21:07 SLT  slot 2  -> Video 2 Sector Report   -> same three platforms
+#   22:41 SLT  catch-up -> anything from today still missing (keeps >= 90 min between Video 1 and Video 2)
+# Times are UTC in cron (SLT = UTC+5:30); minutes are off :00 because GitHub delays top-of-hour schedules.
+# Live posting only if repo variable PUBLISH_ENABLED == 'true'. Manual runs are DRY RUNS by default (nothing posted).
+# Logic: publish/publish_slot.py. Docs: docs/PIPELINE_RUNBOOK.md section "Timed publishing".
+name: publish-slots
+
+on:
+  schedule:
+    - cron: "37 13 * * 1-5"   # 19:07 SLT slot 1 (Video 1)
+    - cron: "37 15 * * 1-5"   # 21:07 SLT slot 2 (Video 2)
+    - cron: "11 17 * * 1-5"   # 22:41 SLT catch-up
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Which slot to simulate/run"
+        type: choice
+        options: [slot1, slot2, catchup]
+        default: slot1
+      dry_run:
+        description: "Dry run: find, download and check the files, print titles/captions, post NOTHING"
+        type: boolean
+        default: true
+      date:
+        description: "Dry run only: look at this day's render (YYYY-MM-DD). Empty = today"
+        type: string
+        default: ""
+
+permissions:
+  contents: write   # create the published/* marker tags
+  actions: read     # find today's daily-videos run and download its artifact
+
+concurrency:
+  group: publish-slots      # slot jobs never overlap (a late slot 1 finishes before slot 2 starts)
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 230
+    env:
+      TZ: Asia/Colombo
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ffmpeg (frame-rate check)
+        run: sudo apt-get update -y -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null && ffprobe -version | head -1
+
+      - name: Decide slot and mode
+        id: which
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHED: ${{ github.event.schedule }}
+          IN_SLOT: ${{ inputs.slot }}
+          IN_DRY: ${{ inputs.dry_run }}
+          IN_DATE: ${{ inputs.date }}
+        run: |
+          if [ "$EVENT" = "schedule" ]; then
+            case "$SCHED" in
+              "37 13 * * 1-5") SLOT=slot1 ;;
+              "37 15 * * 1-5") SLOT=slot2 ;;
+              "11 17 * * 1-5") SLOT=catchup ;;
+              *) echo "unknown schedule '$SCHED'"; exit 1 ;;
+            esac
+            DRY=false
+          else
+            SLOT="${IN_SLOT:-slot1}"
+            if [ "${IN_DRY:-true}" = "false" ]; then DRY=false; else DRY=true; fi
+          fi
+          echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
+          echo "dry=$DRY" >> "$GITHUB_OUTPUT"
+          echo "date=${IN_DATE}" >> "$GITHUB_OUTPUT"
+          echo "slot=$SLOT dry_run=$DRY date=${IN_DATE:-today}"
+
+      - name: Publish this slot
+        env:
+          PUBLISH_ENABLED: ${{ vars.PUBLISH_ENABLED }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY || 'private' }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_UPLOAD_MODE: ${{ vars.IG_UPLOAD_MODE || 'release' }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          FB_STATE: ${{ vars.FB_STATE || 'PUBLISHED' }}
+          SLOT: ${{ steps.which.outputs.slot }}
+          DRY: ${{ steps.which.outputs.dry }}
+          DATE: ${{ steps.which.outputs.date }}
+        run: |
+          ARGS="--slot $SLOT"
+          if [ "$DRY" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          if [ "$DRY" = "true" ] && [ -n "$DATE" ]; then ARGS="$ARGS --date $DATE"; fi
+          echo "### publish-slots: $ARGS"
+          python3 publish/publish_slot.py $ARGS
