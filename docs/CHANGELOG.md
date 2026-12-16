@@ -1,5 +1,11 @@
 # CHANGELOG (decisions with dates)
 
+## 16 Dec 2026 (evening) - DESIGN V2 APPROVED and LOCKED, no images; merged to main
+- Owner (Sir) approved the redesign-v2 samples with one change: **no images** ("images make it unprofessional"). Photo panels removed; those scenes now show the big Sri Lanka map with the cards. assets/images deleted. Everything else unchanged (audio of the finals is byte-identical to the approved samples).
+- Local finals: out-v2/video1_briefing_v2_final.mp4 (58.29 s) and video2_sector_report_v2_final.mp4 (58.32 s), 60 fps, -14.1 LUFS, true peak -1.4 / -1.3 dBTP, QA PASS.
+- GitHub test on redesign-v2 (run 49773001271, workflow_dispatch, allow_stale, 16 Dec 2026 data): success in 48 min 3 s (render 21.6 + 21.8 min). Both QA PASS, 60 fps, -14.1 LUFS, true peak -1.5 / -1.3 dBTP. Publishing steps skipped (PUBLISH_ENABLED unset).
+- Merged redesign-v2 into main (normal merge). **New design lock: config/v2_config.json SHA-256 6ead8173f7cf...** (old lock 5ac45b301a06 superseded). Publishing stays OFF until the owner says "go public".
+
 ## 16 Dec 2026 (afternoon) - DESIGN V2 sample on branch redesign-v2 (NOT merged, waiting for owner approval)
 - Owner asked for a redesign to match the reference "operations room" reels (approved change list, 16 Dec 2026). The 15 Dec lock (5ac45b301a06) is superseded only once she approves.
 - New: opening on a night 3D Earth (NASA Black Marble/Blue Marble, three.js) with typed green "DATE / OPERATIONS ROOM / UPDATE" then a fly-in; two voices only (operator Aria +12 %/-4 Hz, commander Christopher +2 %/-14 Hz, brighter radio filter); commander gives full-sentence orders and closes with 3 facts + "Keep every counter under close watch."; operator opens "Sir," and signs off "Yes, sir. Monitoring all sectors."

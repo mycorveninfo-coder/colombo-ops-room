@@ -1,10 +1,12 @@
 {
  "_meta": {
-  "name": "CSE Operations Room - DESIGN V2 CONFIG (redesign-v2)",
-  "created": "2026-12-16",
-  "status": "SAMPLE - awaiting owner approval. Supersedes locked_config.json look/voice/wording once approved (old lock hash 5ac45b301a06).",
-  "approved_changes": "Owner approved on 16 Dec 2026: brand opening (date / OPERATIONS ROOM / UPDATE), two voices only, real commander commands, original music bed that rises in gaps, island ~45% of height shifted up, 3D NASA Earth with fly-ins, light rounded cards, image library, sharper encode.",
-  "rule": "Change only through a documented design change (docs/CHANGELOG.md), then python3 lock_check.py --update"
+  "name": "CSE Operations Room - DESIGN V2 LOCKED CONFIG",
+  "locked_on": "2026-12-16",
+  "approved_by": "owner (Nethmi), 16 Dec 2026: approved the redesign-v2 samples with one change - no images/photo panels",
+  "status": "LOCKED. Supersedes config/locked_config.json (15 Dec 2026 lock, hash 5ac45b301a06), which is kept only for DESIGN=v1.",
+  "rule": "Everything that defines the LOOK, VOICE, TIMING and WORDING of the daily videos lives here. Do not change it without the owner's approval; then add a CHANGELOG entry and run python3 lock_check.py --update.",
+  "images": "NONE. The owner ruled photo panels out (16 Dec 2026).",
+  "schema_version": 2
  },
  "video": {
   "width": 1080,
@@ -146,9 +148,6 @@
   "map_height_frac": 0.45,
   "map_center_y": 850,
   "card_top_map": 1290,
-  "card_top_photo": 1112,
-  "photo_top": 380,
-  "photo_h": 700,
   "caption_top": 120
  },
  "script": {
