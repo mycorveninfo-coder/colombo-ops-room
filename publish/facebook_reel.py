@@ -20,7 +20,7 @@ Flow (docs: https://developers.facebook.com/docs/video-api/guides/reels-publishi
 Limit: 30 API-published reels per 24 h per Page. Stdlib only. Tokens are sent in headers and never printed.
 
 Usage:
-  python publish/facebook_reel.py --all daily_output [--dry-run]   (or: python publish/facebook_reel.py [OUTDIR] --dry-run) [--state DRAFT|PUBLISHED]
+  python publish/facebook_reel.py --all daily_output [--only video1_briefing] [--dry-run]   (or: python publish/facebook_reel.py [OUTDIR] --dry-run) [--state DRAFT|PUBLISHED]
 """
 import argparse, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -124,6 +124,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--all", metavar="OUTDIR", help="publish video1 then video2 from OUTDIR (default: daily_output)")
     ap.add_argument("outdir", nargs="?", help="same as --all OUTDIR")
+    ap.add_argument("--only", choices=list(NAMES), help="only this one video")
     ap.add_argument("--state", choices=["PUBLISHED", "DRAFT"])
     ap.add_argument("--dry-run", action="store_true", help="check QA + print the captions only; no network, no secrets needed")
     a = ap.parse_args()
@@ -131,7 +132,7 @@ def main():
     state = (a.state or os.environ.get("FB_STATE") or "PUBLISHED").upper()
     if state not in ("PUBLISHED", "DRAFT"):
         die("bad FB_STATE %s (use PUBLISHED or DRAFT)" % state)
-    jobs = [(n,) + find_day_files(a.all, n) for n in NAMES]   # refuses files without QA PASS
+    jobs = [(n,) + find_day_files(a.all, n) for n in ([a.only] if a.only else list(NAMES))]   # refuses files without QA PASS
     if a.dry_run:
         for n, mp4, T, qa in jobs:
             title, _, _ = metadata(n, T)

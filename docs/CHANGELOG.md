@@ -1,5 +1,14 @@
 # CHANGELOG (decisions with dates)
 
+## 16 Dec 2026 (morning) - Instagram + Facebook connected via the Facebook Page token; safe tests; weekly token check
+- Meta's "Instagram Login" setup now needs a business portfolio → switched to the **Facebook Login route**: Page "CSE daily" (`1544717868717458`) created, @dailyinfocse (`17841471311046806`) linked to it, one never-expiring Page token for both (app "Colombo Ops Room Publisher", `2141674370044547`).
+- `publish/instagram_reel.py` rewritten for `graph.facebook.com/v21.0` with the Page token (`IG_ACCESS_TOKEN`); polls `status_code`; new `--no-publish` (container to FINISHED, no `media_publish`); temporary release now removed even when a video fails; `--refresh-token` removed (Instagram-Login only).
+- `publish/facebook_reel.py`: added `--only video1_briefing|video2_sector_report`. Otherwise unchanged; worked as-is with `FB_PAGE_ID` + `FB_PAGE_ACCESS_TOKEN`.
+- `.github/workflows/daily.yml`: removed the `IG_API_HOST` env (host is fixed to graph.facebook.com). Gates unchanged; `PUBLISH_ENABLED` still unset.
+- GitHub secrets set: `IG_USER_ID`, `IG_ACCESS_TOKEN`, `FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN`, `META_USER_TOKEN`.
+- Tests: Facebook draft reel `1375546154583522` (unpublished); Instagram container `17914906608377035` FINISHED, not published; temporary release cleaned up.
+- Added `publish/meta_token_health.py` + weekly workflow `meta-token-health` (Mondays 08:53 SLT). Docs updated (`MORNING_CHECKLIST.md`, `NEXT_PHASE_PUBLISHING.md` section 0b, `README.md`). Lock unchanged.
+
 ## 16 Dec 2026 (early morning) - Facebook Page Reels script; YouTube connected; morning checklist
 - YouTube: channel "CSE daily" (`UCsyXV9unJ454Rwujjl5CMaA`) connected; secrets `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` set; Google OAuth app published to production (needed the GitHub Pages home/privacy/terms pages). Private test uploads: https://youtu.be/Zb3Smoi8Grk (Daily Briefing), https://youtu.be/_FurgQlIfEU (Sector Report).
 - Added `publish/facebook_reel.py`: Facebook Page Reels via the official Graph API Reels Publishing flow (start → binary upload to rupload.facebook.com → finish with `video_state` PUBLISHED/DRAFT → poll status), Graph API v27.0. Secrets `FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN`; optional `FB_STATE`, `FB_API_VERSION`. Same caption builder as Instagram, QA PASS gate, `--dry-run`, `publish_log.jsonl`, tokens never printed. Dry-run on the 15 Dec 2026 files OK; refuses a file without QA PASS; nothing posted.

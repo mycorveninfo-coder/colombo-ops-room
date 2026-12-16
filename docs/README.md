@@ -15,7 +15,7 @@ If the day's market is mostly good (index up and foreign money coming in) the wh
 
 Nothing here costs money: all tools are free and open (Remotion for individuals, FFmpeg, edge-tts, Python, Node.js, public cse.lk data).
 
-**Automatic daily run: LIVE (free) on GitHub Actions** - every weekday at 15:47 Sri Lanka time the two videos are made and checked; download them from the repo's Actions page (kept 7 days): https://github.com/mycorveninfo-coder/colombo-ops-room/actions . **Posting** is switched OFF. **YouTube is connected** (channel "CSE daily", private test uploads done); Instagram and Facebook still need the owner's Meta steps - see `MORNING_CHECKLIST.md` and `NEXT_PHASE_PUBLISHING.md` section 0a.
+**Automatic daily run: LIVE (free) on GitHub Actions** - every weekday at 15:47 Sri Lanka time the two videos are made and checked; download them from the repo's Actions page (kept 7 days): https://github.com/mycorveninfo-coder/colombo-ops-room/actions . **Posting** is switched OFF. **YouTube is connected** (channel "CSE daily", private test uploads done); Instagram and Facebook are connected too (safe tests: Facebook draft, Instagram prepared but not published) - see `MORNING_CHECKLIST.md` and `NEXT_PHASE_PUBLISHING.md` section 0b.
 
 ## Quick start (technical)
 
@@ -46,7 +46,7 @@ GitHub Actions: `.github/workflows/daily.yml` (schedule 15:47 SLT Mon-Fri, manua
 | `PIPELINE_RUNBOOK.md` | Every script, order, pinned versions, setup from scratch, runtime, QA, failure handling, GitHub Actions notes |
 | `TROUBLESHOOTING.md` | Known gaps and fixes |
 | `NEXT_PHASE_PUBLISHING.md` | Free hosting, YouTube / Instagram / Facebook / TikTok requirements with official links; what YOU must create |
-| `MORNING_CHECKLIST.md` | Short numbered list of the owner's remaining steps (Meta phone check, Instagram, Facebook Page, going public) and current status |
+| `MORNING_CHECKLIST.md` | Short list of the owner's remaining steps (watch the private YouTube tests, say "go public") and current status |
 | `CHANGELOG.md` | Decisions with dates |
 | `REFERENCE_STYLE_ANALYSIS.md` | Measured analysis of the reference reel the style was *inspired by* (nothing copied) |
 | `skills/*.md` | Three skill drafts (daily videos / style & script rules / troubleshooting) |

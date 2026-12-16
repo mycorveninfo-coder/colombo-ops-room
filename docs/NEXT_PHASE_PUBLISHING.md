@@ -1,7 +1,38 @@
-# NEXT PHASE - FREE AUTOMATION AND PUBLISHING (automation LIVE; YouTube connected; Instagram/Facebook waiting on the owner; publishing OFF - 16 Dec 2026)
+# NEXT PHASE - FREE AUTOMATION AND PUBLISHING (automation LIVE; YouTube, Instagram and Facebook connected and tested privately; publishing OFF - 16 Dec 2026)
 
 
-## 0a. STATUS UPDATE - 16 Dec 2026 (early morning) - read this first
+## 0b. STATUS UPDATE - 16 Dec 2026 (morning) - CURRENT STATE, read this first
+Meta changed its "Instagram API with Instagram Login" setup so that it now needs a business portfolio. We switched to the **Facebook Login route**: @dailyinfocse is linked to the Facebook Page "CSE daily", and **one never-expiring Page access token** posts to both.
+
+| Item | Status |
+|---|---|
+| Facebook Page **"CSE daily"** | Page ID `1544717868717458` · https://www.facebook.com/profile.php?id=61597690678090 · holds the logo |
+| Instagram **@dailyinfocse** | Business account ID `17841471311046806`, linked to the Page |
+| Meta app **"Colombo Ops Room Publisher"** | App ID `2141674370044547`, development mode (we are admins, which is enough to post to our own Page/account) |
+| Page access token | type PAGE, `expires_at` 0 (never expires). Scopes: `pages_show_list`, `business_management`, `instagram_basic`, `instagram_content_publish`, `pages_read_engagement`, `pages_manage_posts`, `public_profile`. **Data access expires 16 Mar 2027, 07:49 SLT** |
+| GitHub secrets | `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`, `IG_USER_ID`, `IG_ACCESS_TOKEN` (= the Page token), `FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN` (= the same Page token), `META_USER_TOKEN` (long-lived user token, expires 14 Feb 2027; spare for making a new Page token) |
+| Instagram script | `publish/instagram_reel.py` rewritten for `graph.facebook.com/v21.0`: `POST /{IG_USER_ID}/media` (REELS, `video_url`, caption, `share_to_feed=true`) → poll container `status_code` until FINISHED → `POST /{IG_USER_ID}/media_publish`. `--no-publish` stops after FINISHED. Video is hosted for a few minutes as a temporary GitHub Release asset (`--upload release`, default; the release is deleted afterwards, also on errors). The old `--refresh-token` (Instagram-Login only) was removed |
+| Facebook test (16 Dec, 07:54 SLT) | `--only video1_briefing --state DRAFT`: reel video id `1375546154583522` saved as draft; `publishing_phase.publish_status = draft`, video `published: false`, its post `is_published: false`. Not public |
+| Instagram test (16 Dec, morning) | `--only video1_briefing --no-publish`: container `17914906608377035` reached **FINISHED** after ~40 s; `media_publish` not called; IG `media_count` still 0. Temporary release `videos-2026-12-15` deleted (0 releases, 0 tags afterwards) |
+| Token health | New weekly workflow **meta-token-health** (Mondays 08:53 SLT) - see below |
+| Publishing switch | `PUBLISH_ENABLED` and `YT_PRIVACY` still **not set** → nothing is posted. Set only when the owner says "go public" |
+
+Note: Instagram has **no draft**. The first real Instagram post will be public; do it only after the owner agrees. A container made with `--no-publish` is never shown and expires by itself after 24 h.
+
+### Meta token health (weekly check)
+Workflow `.github/workflows/meta-token-health.yml`, name **meta-token-health**, runs `publish/meta_token_health.py` every Monday 03:23 UTC (08:53 SLT) or by hand (Actions → meta-token-health → Run workflow). It calls `debug_token` on the Page token, reads the Page and checks that the linked Instagram account is still `17841471311046806`, reads the Instagram account, and checks the spare `META_USER_TOKEN`. It never posts and never prints tokens. It fails (red X, GitHub emails the repo owner) if the token is invalid, data access has expired, a needed permission is missing, or the Page/Instagram cannot be read. It adds a warning (no failure) 30 days before the token or its data access ends. Local run on 16 Dec 2026: OK.
+
+**If the check fails - make a new Page token (about 5 minutes):**
+1. Sign in to Facebook as **Cse Daily** (dailyinfocse). Open Graph API Explorer: https://developers.facebook.com/tools/explorer/
+2. Choose app **Colombo Ops Room Publisher**, token type **User Token**, add permissions `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`, `business_management`. Press **Generate Access Token** and allow the Page and Instagram.
+3. (Optional) Make it long-lived: GET `oauth/access_token?grant_type=fb_exchange_token&client_id=2141674370044547&client_secret=<app secret>&fb_exchange_token=<user token>`.
+4. Ask for `me/accounts`. Copy the `access_token` of the Page **CSE daily** (id `1544717868717458`). A Page token made from a long-lived user token does not expire.
+5. Save that value as **both** GitHub secrets `FB_PAGE_ACCESS_TOKEN` and `IG_ACCESS_TOKEN` (Settings → Secrets and variables → Actions). Never paste tokens in chat.
+6. Run **meta-token-health** by hand and check it says OK.
+
+If the cause is only the data-access date (about 16 Mar 2027), the same steps renew it.
+
+## 0a. STATUS UPDATE (superseded by 0b) - 16 Dec 2026 (early morning) - read this first
 **Owner to-do for today: `docs/MORNING_CHECKLIST.md`.**
 
 | Item | Status |

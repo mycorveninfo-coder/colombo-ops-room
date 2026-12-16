@@ -145,7 +145,6 @@ jobs:
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          IG_API_HOST: ${{ vars.IG_API_HOST || 'graph.instagram.com' }}
           IG_UPLOAD_MODE: ${{ vars.IG_UPLOAD_MODE || 'release' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # only for the temporary GitHub Release that hosts the mp4
         continue-on-error: true
