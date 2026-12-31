@@ -233,7 +233,13 @@ while True:
         if total<=LIMIT: break
     if total<=LIMIT: break
     opt=sorted([i for i in keep if lines[i].get("optional")],key=lambda i:lines[i]["optional"])
-    if not opt: raise SystemExit("TOO LONG even after tightening: %.2fs"%total)
+    if not opt:
+        # Last resort only: keep all approved content when the final video can still pass QA.
+        fallback=min(V2["video"]["max_duration_s"],V2["qa"]["max_duration_s"])-0.3
+        if total<=fallback:
+            print("  (within final QA duration with encoding margin: %.2fs)"%total)
+            break
+        raise SystemExit("TOO LONG even after tightening: %.2fs"%total)
     j=keep.index(opt[0])
     if lines[opt[0]]["beat"] and j>0: lines[keep[j-1]]["beat"]=True
     keep.remove(opt[0]); print("  (dropped optional line to fit 60 s:",lines[opt[0]]["say"],")")
