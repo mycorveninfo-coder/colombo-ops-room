@@ -48,7 +48,8 @@ PYEOF
 )"
   mkdir -p "$OUTDIR/work"
   CONC="${RENDER_CONCURRENCY:-$("$PY" -c "import json;print(json.load(open('config/v2_config.json'))['render']['concurrency'])")}"
-  CRF="$("$PY" -c "import json;print(json.load(open('config/v2_config.json'))['render']['crf'])")"
+  # step2 readability: render once at CRF 18 (config render.crf 14 gave ~45 MB files, over the 40 MB QA limit); the final step copies this video, no second compression.
+  CRF="${RENDER_CRF:-18}"
   GL="$("$PY" -c "import json;print(json.load(open('config/v2_config.json'))['render']['gl'])")"
   log "6/8 [v2] render (1080x1920, concurrency $CONC, gl $GL) for $DAY"
   for n in $NAMES; do
