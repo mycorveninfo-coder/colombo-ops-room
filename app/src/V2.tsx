@@ -7,6 +7,8 @@ import * as THREE from "three";
 import LKA from "./lka.json";
 
 const W = 1080, H = 1920;
+// step2 readability: no on-screen text below MIN_TXT px at 1080 width (= 20 px once Instagram shrinks to 720 wide).
+const MIN_TXT = 30;
 const cl = { extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const };
 const ease = Easing.bezier(0.45, 0, 0.2, 1);
 const UP = "#2ED32E", DOWN = "#E0353C", FLAT = "#8d96a6", TG = "#39FF6A", CY = "#3EE6FF";
@@ -136,82 +138,82 @@ const IslandMap: React.FC<{ pl: Place; op: number; dim: number; arcs?: string; a
         <circle cx={cx} cy={cy} r={8} fill="#fff" />
       </svg>
       {arcs && <ArcCanvas cx={cx} cy={cy} arcs={arcs} arcT={arcT} t={t} op={op} />}
-      <div style={{ position: "absolute", left: cx + 18, top: cy - 16, font: "600 24px 'Chakra Petch'", color: "#fff", letterSpacing: 3, textShadow: "0 2px 8px #000", background: "rgba(5,12,24,0.55)", padding: "2px 10px", borderRadius: 8 }}>COLOMBO</div>
+      <div style={{ position: "absolute", left: cx + 18, top: cy - 16, font: "700 " + MIN_TXT + "px 'Chakra Petch'", color: "#fff", letterSpacing: 3, textShadow: "0 2px 6px #000, 0 0 3px #000", background: "rgba(5,12,24,0.55)", padding: "2px 10px", borderRadius: 8 }}>COLOMBO</div>
     </AbsoluteFill>
   );
 };
 
 // ---------------- cards ----------------
 const CardShell: React.FC<{ tone: number; top: number; op: number; inK: number; tag: string; page?: string; foot: any; children: any; bottom?: boolean }> = ({ tone, top, op, inK, tag, page, foot, children, bottom }) => {
-  const bg = tone < 0 ? "linear-gradient(180deg, rgba(178,28,38,0.80), rgba(105,12,20,0.74))" : tone > 0 ? "linear-gradient(180deg, rgba(24,140,62,0.80), rgba(10,78,36,0.74))" : "linear-gradient(180deg, rgba(48,64,92,0.80), rgba(22,30,48,0.76))";
+  const bg = tone < 0 ? "linear-gradient(180deg, rgba(150,22,32,0.95), rgba(92,10,18,0.94))" : tone > 0 ? "linear-gradient(180deg, rgba(18,116,52,0.95), rgba(8,66,30,0.94))" : "linear-gradient(180deg, rgba(34,48,74,0.95), rgba(16,23,38,0.94))";
   const glow = tone < 0 ? "224,53,60" : tone > 0 ? "46,211,46" : "90,140,220";
   return (
-    <div style={{ position: "absolute", left: 70, willChange: "transform, opacity", ...(bottom ? { bottom: H - top - (1 - inK) * 60 } : { top: top + (1 - inK) * 60 }), width: 940, opacity: op, borderRadius: 28, background: bg, padding: "22px 30px 18px",
+    <div style={{ position: "absolute", left: 70, willChange: "transform, opacity", ...(bottom ? { bottom: H - top - (1 - inK) * 60 } : { top: top + (1 - inK) * 60 }), width: 940, opacity: op, borderRadius: 28, background: bg, padding: "18px 30px 14px",
       boxShadow: "0 14px 36px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.25), 0 0 0 1.5px rgba(255,255,255,0.16), 0 0 24px rgba(" + glow + ",0.3)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <div style={{ font: "600 19px Orbitron", letterSpacing: 2.5, color: "#fff", background: "rgba(0,0,0,0.28)", borderRadius: 30, padding: "6px 14px" }}>● {tag}</div>
+        <div style={{ font: "700 " + MIN_TXT + "px 'Chakra Petch'", letterSpacing: 1.5, color: "#fff", background: "rgba(0,0,0,0.38)", borderRadius: 30, padding: "4px 16px" }}>● {tag}</div>
       </div>
       {children}
-      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 14, font: "500 18px 'Chakra Petch'", color: "rgba(255,255,255,0.62)", letterSpacing: 1.5 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10, font: "600 " + MIN_TXT + "px 'Chakra Petch'", color: "rgba(255,255,255,0.95)", letterSpacing: 1 }}>
         <span>{foot.src} · {foot.when}</span><span>{page || ""}</span>
       </div>
     </div>
   );
 };
-const Title: React.FC<{ t: string; size?: number }> = ({ t, size = 44 }) => <div style={{ font: "700 " + size + "px 'Chakra Petch'", color: "#fff", marginTop: 14, lineHeight: 1.1 }}>{t}</div>;
+const Title: React.FC<{ t: string; size?: number }> = ({ t, size = 50 }) => <div style={{ font: "800 " + Math.max(size, 46) + "px 'Chakra Petch'", color: "#fff", marginTop: 10, lineHeight: 1.08 }}>{t}</div>;
 const Spark: React.FC<{ pts: number[]; k: number; col: string }> = ({ pts, k, col }) => {
   if (!pts || pts.length < 2) return null;
-  const mn = Math.min(...pts), mx = Math.max(...pts), w = 880, h = 120;
+  const mn = Math.min(...pts), mx = Math.max(...pts), w = 880, h = 84;
   const n = Math.max(2, Math.floor(pts.length * k));
   const d = pts.slice(0, n).map((v, i) => (i ? "L" : "M") + (i / (pts.length - 1) * w).toFixed(1) + "," + (h - (v - mn) / (mx - mn || 1) * h).toFixed(1)).join("");
-  return <svg width={w} height={h + 8} style={{ marginTop: 10 }}><path d={d + "L" + ((n - 1) / (pts.length - 1) * w).toFixed(1) + "," + h + "L0," + h + "Z"} fill="rgba(255,255,255,0.10)" /><path d={d} fill="none" stroke="#fff" strokeWidth={3} /></svg>;
+  return <svg width={w} height={h + 8} style={{ marginTop: 10 }}><path d={d + "L" + ((n - 1) / (pts.length - 1) * w).toFixed(1) + "," + h + "L0," + h + "Z"} fill="rgba(255,255,255,0.10)" /><path d={d} fill="none" stroke="#fff" strokeWidth={5} /></svg>;
 };
 const Card: React.FC<{ c: any; top: number; op: number; inK: number; k: number; foot: any; bottom?: boolean }> = ({ c, top, op, inK, k, foot, bottom }) => {
   const g = interpolate(k, [0.05, 0.5], [0, 1], cl);
   let body: any = null;
-  if (c.kind === "big") body = (<><Title t={c.title} /><div style={{ font: "800 84px 'JetBrains Mono'", color: "#fff", marginTop: 4, letterSpacing: -1 }}>{c.value}</div><div style={{ font: "500 24px 'Chakra Petch'", color: "rgba(255,255,255,0.8)" }}>{c.sub}</div></>);
+  if (c.kind === "big") body = (<><Title t={c.title} /><div style={{ font: "800 104px 'JetBrains Mono'", color: "#fff", marginTop: 4, letterSpacing: -1 }}>{c.value}</div><div style={{ font: "600 " + MIN_TXT + "px 'Chakra Petch'", color: "#fff" }}>{c.sub}</div></>);
   if (c.kind === "bars") { const mx = Math.max(...c.rows.map((r: any) => r.v)); body = (<><Title t={c.title} />{c.rows.map((r: any, i: number) => (
     <div key={i} style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 14 }}>
-      <div style={{ width: 150, font: "700 26px Orbitron", color: "#fff", letterSpacing: 2 }}>{r.label}</div>
+      <div style={{ width: 190, font: "800 34px 'Chakra Petch'", color: "#fff", letterSpacing: 1 }}>{r.label}</div>
       <div style={{ flex: 1, height: 30, background: "rgba(0,0,0,0.3)", borderRadius: 15 }}><div style={{ width: (100 * r.v / mx * interpolate(k, [0.05 + i * 0.12, 0.45 + i * 0.12], [0, 1], cl)) + "%", height: "100%", borderRadius: 15, background: r.tone < 0 ? "#ff5a62" : "#45f07a", boxShadow: "0 0 18px " + (r.tone < 0 ? "rgba(255,80,90,0.7)" : "rgba(70,240,120,0.7)") }} /></div>
-      <div style={{ width: 250, textAlign: "right", font: "700 34px 'JetBrains Mono'", color: "#fff" }}>{r.text}</div></div>))}
-    <div style={{ font: "700 30px 'JetBrains Mono'", color: "#fff", marginTop: 14 }}>{c.sub}</div></>); }
-  if (c.kind === "kpi") body = (<><div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}><Title t={c.title} size={46} /><div style={{ font: "700 34px 'JetBrains Mono'", color: "#fff" }}>{c.change}</div></div>
-    <div style={{ font: "800 92px 'JetBrains Mono'", color: "#fff", letterSpacing: -2 }}>{c.value}</div>{c.chart && <Spark pts={c.chart} k={g} col="#fff" />}</>);
-  if (c.kind === "list") body = (<><Title t={c.title} size={38} />{c.rows.map((r: any, i: number) => { const a = interpolate(k, [0.04 + i * 0.07, 0.25 + i * 0.07], [0, 1], cl); return (
-    <div key={i} style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 10, opacity: a, transform: "translateX(" + (1 - a) * 40 + "px)" }}>
-      <div style={{ width: 120, font: "700 28px 'JetBrains Mono'", color: "#fff" }}>{r.t}</div>
-      <div style={{ flex: 1 }}><div style={{ font: "500 20px 'Chakra Petch'", color: "rgba(255,255,255,0.78)", whiteSpace: "nowrap", overflow: "hidden" }}>{r.name}</div>
-        <div style={{ height: 14, background: "rgba(0,0,0,0.3)", borderRadius: 7, marginTop: 4 }}><div style={{ width: Math.min(100, r.share * 3) * a + "%", height: "100%", background: CY, borderRadius: 7 }} /></div></div>
-      <div style={{ width: 120, textAlign: "right", font: "700 28px 'JetBrains Mono'", color: "#fff" }}>{r.share.toFixed(1)}%</div>
-      <div style={{ width: 130, textAlign: "right", font: "700 26px 'JetBrains Mono'", color: tcol(sgn(r.p)), background: "rgba(0,0,0,0.35)", borderRadius: 10, padding: "2px 8px" }}>{(r.p > 0 ? "+" : "") + r.p.toFixed(2)}%</div></div>); })}</>);
+      <div style={{ width: 290, textAlign: "right", font: "800 44px 'JetBrains Mono'", color: "#fff" }}>{r.text}</div></div>))}
+    <div style={{ font: "800 38px 'JetBrains Mono'", color: "#fff", marginTop: 12 }}>{c.sub}</div></>); }
+  if (c.kind === "kpi") body = (<><div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}><Title t={c.title} size={52} /><div style={{ font: "800 42px 'JetBrains Mono'", color: "#fff" }}>{c.change}</div></div>
+    <div style={{ font: "800 112px 'JetBrains Mono'", color: "#fff", letterSpacing: -2 }}>{c.value}</div>{c.chart && <Spark pts={c.chart} k={g} col="#fff" />}</>);
+  if (c.kind === "list") body = (<><Title t={c.title} size={46} />{c.rows.map((r: any, i: number) => { const a = interpolate(k, [0.04 + i * 0.07, 0.25 + i * 0.07], [0, 1], cl); return (
+    <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8, opacity: a, transform: "translateX(" + (1 - a) * 40 + "px)" }}>
+      <div style={{ width: 128, font: "800 34px 'JetBrains Mono'", color: "#fff" }}>{r.t}</div>
+      <div style={{ flex: 1 }}><div style={{ font: "600 " + MIN_TXT + "px 'Chakra Petch'", color: "#fff", whiteSpace: "nowrap", overflow: "hidden" }}>{r.name}</div>
+        <div style={{ height: 10, background: "rgba(0,0,0,0.3)", borderRadius: 5, marginTop: 3 }}><div style={{ width: Math.min(100, r.share * 3) * a + "%", height: "100%", background: CY, borderRadius: 7 }} /></div></div>
+      <div style={{ width: 124, textAlign: "right", font: "800 34px 'JetBrains Mono'", color: "#fff" }}>{r.share.toFixed(1)}%</div>
+      <div style={{ width: 146, textAlign: "right", font: "800 32px 'JetBrains Mono'", color: tcol(sgn(r.p)), background: "rgba(0,0,0,0.35)", borderRadius: 10, padding: "2px 8px" }}>{(r.p > 0 ? "+" : "") + r.p.toFixed(2)}%</div></div>); })}</>);
   if (c.kind === "breadth") { const tot = c.adv + c.dec + c.unch; body = (<><Title t={c.title} />{[["ADVANCED", c.adv, UP], ["DECLINED", c.dec, DOWN], ["UNCHANGED", c.unch, FLAT]].map(([l, v, col]: any, i) => (
-    <div key={i} style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 14 }}><div style={{ width: 230, font: "700 24px Orbitron", color: "#fff", letterSpacing: 2 }}>{l}</div>
+    <div key={i} style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 14 }}><div style={{ width: 270, font: "800 32px 'Chakra Petch'", color: "#fff", letterSpacing: 1 }}>{l}</div>
       <div style={{ flex: 1, height: 30, background: "rgba(0,0,0,0.3)", borderRadius: 15 }}><div style={{ width: (100 * v / tot * 2.2 * interpolate(k, [0.05 + i * 0.1, 0.45 + i * 0.1], [0, 1], cl)) + "%", maxWidth: "100%", height: "100%", borderRadius: 15, background: col, boxShadow: "0 0 16px " + col }} /></div>
-      <div style={{ width: 110, textAlign: "right", font: "800 44px 'JetBrains Mono'", color: "#fff" }}>{Math.round(v * interpolate(k, [0.05, 0.45], [0, 1], cl))}</div></div>))}</>); }
+      <div style={{ width: 120, textAlign: "right", font: "800 56px 'JetBrains Mono'", color: "#fff" }}>{Math.round(v * interpolate(k, [0.05, 0.45], [0, 1], cl))}</div></div>))}</>); }
   if (c.kind === "summary") body = (<><Title t={c.title} />{c.rows.map((r: any, i: number) => { const a = interpolate(k, [0.05 + i * 0.12, 0.25 + i * 0.12], [0, 1], cl); return (
     <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 12, opacity: a, background: "rgba(0,0,0,0.28)", borderRadius: 14, padding: "8px 16px" }}>
-      <div style={{ font: "600 28px 'Chakra Petch'", color: "#fff" }}>{r.t}</div><div style={{ font: "800 34px 'JetBrains Mono'", color: r.tone === 0 ? "#fff" : tcol(r.tone), textShadow: "0 0 1px #000" }}>{r.v}</div></div>); })}</>);
+      <div style={{ font: "700 36px 'Chakra Petch'", color: "#fff" }}>{r.t}</div><div style={{ font: "800 44px 'JetBrains Mono'", color: r.tone === 0 ? "#fff" : tcol(r.tone) }}>{r.v}</div></div>); })}</>);
   if (c.kind === "sector") { const box = (lab: string, arr: any[], col: string, i: number) => (
     <div style={{ flex: 1, background: "rgba(0,0,0,0.30)", borderRadius: 16, padding: "10px 14px", opacity: interpolate(k, [0.15 + i * 0.1, 0.35 + i * 0.1], [0, 1], cl) }}>
-      <div style={{ font: "600 17px Orbitron", color: "rgba(255,255,255,0.8)", letterSpacing: 2 }}>{lab}</div>
-      {arr.length ? arr.map((m: any, j: number) => <div key={j} style={{ display: "flex", justifyContent: "space-between", font: "700 25px 'JetBrains Mono'", color: "#fff", marginTop: 6 }}><span>{m.t}</span><span style={{ color: col }}>{(m.p > 0 ? "+" : "") + m.p.toFixed(2)}%</span></div>)
-        : <div style={{ font: "600 22px 'Chakra Petch'", color: "rgba(255,255,255,0.7)", marginTop: 8 }}>NONE TODAY</div>}
+      <div style={{ font: "800 " + MIN_TXT + "px 'Chakra Petch'", color: "#fff", letterSpacing: 1 }}>{lab}</div>
+      {arr.length ? arr.map((m: any, j: number) => <div key={j} style={{ display: "flex", justifyContent: "space-between", font: "800 32px 'JetBrains Mono'", color: "#fff", marginTop: 6 }}><span>{m.t}</span><span style={{ color: col }}>{(m.p > 0 ? "+" : "") + m.p.toFixed(2)}%</span></div>)
+        : <div style={{ font: "700 " + MIN_TXT + "px 'Chakra Petch'", color: "#fff", marginTop: 8 }}>NONE TODAY</div>}
     </div>);
-    body = (<><Title t={c.title} size={c.title.length > 26 ? 36 : 44} /><div style={{ font: "800 84px 'JetBrains Mono'", color: "#fff", letterSpacing: -1 }}>{c.value}</div>
+    body = (<><Title t={c.title} size={c.title.length > 26 ? 46 : 50} /><div style={{ font: "800 100px 'JetBrains Mono'", color: "#fff", letterSpacing: -1 }}>{c.value}</div>
       <div style={{ display: "flex", gap: 14, marginTop: 6 }}>{box("TOP GAINERS", c.mv.g, "#7dff9a", 0)}{box("TOP DECLINERS", c.mv.d, "#ff9aa0", 1)}</div></>); }
   return <CardShell tone={c.tone} top={top} op={op} inK={inK} tag={c.tag} page={c.page} foot={foot} bottom={bottom}>{body}</CardShell>;
 };
 
 // heat grid (Video 2)
 const Grid: React.FC<{ tiles: any[]; k: number; op: number }> = ({ tiles, k, op }) => (
-  <div style={{ position: "absolute", left: 42, top: 405, width: 996, display: "flex", flexWrap: "wrap", gap: 12, opacity: op }}>
+  <div style={{ position: "absolute", left: 12, top: 392, width: 1056, display: "flex", flexWrap: "wrap", gap: 8, opacity: op }}>
     {tiles.map((s, i) => { const d = sgn(s.pct); const a = interpolate(k, [0.02 + i * 0.018, 0.12 + i * 0.018], [0, 1], cl); return (
-      <div key={i} style={{ width: 240, height: 150, borderRadius: 18, padding: "12px 14px", boxSizing: "border-box", opacity: a, transform: "scale(" + (0.85 + 0.15 * a) + ")",
+      <div key={i} style={{ width: 258, height: 160, borderRadius: 18, padding: "8px 6px", boxSizing: "border-box", opacity: a, transform: "scale(" + (0.85 + 0.15 * a) + ")",
         background: d > 0 ? "linear-gradient(180deg, rgba(30,150,66,0.82), rgba(12,84,38,0.78))" : d < 0 ? "linear-gradient(180deg, rgba(184,32,42,0.84), rgba(108,14,22,0.78))" : "linear-gradient(180deg, rgba(110,120,136,0.78), rgba(60,66,78,0.76))",
         boxShadow: "0 10px 30px rgba(0,0,0,0.45), 0 0 0 1.5px rgba(255,255,255,0.16)" }}>
-        <div style={{ font: "600 21px 'Chakra Petch'", color: "#fff", lineHeight: 1.1, height: 70, overflow: "hidden" }}>{s.name}</div>
-        <div style={{ font: "800 38px 'JetBrains Mono'", color: "#fff", marginTop: 6 }}>{(s.pct > 0 ? "+" : "") + s.pct.toFixed(2)}%</div>
+        <div style={{ font: "700 27px 'Chakra Petch'", color: "#fff", lineHeight: 1.04, height: 96, overflow: "hidden" }}>{s.name}</div>
+        <div style={{ font: "800 44px 'JetBrains Mono'", color: "#fff", marginTop: 2 }}>{(s.pct > 0 ? "+" : "") + s.pct.toFixed(2)}%</div>
       </div>); })}
   </div>
 );
@@ -232,9 +234,9 @@ const Caption: React.FC<{ line: any; t: number; mode: string }> = ({ line, t, mo
   const isOp = line.role === "OPERATOR";
   const lab = isOp ? TG : (mode === "red" ? "#ff4a50" : "#22d3ee");
   return (
-    <div style={{ position: "absolute", top: 118, left: 0, width: W, display: "flex", flexDirection: "column", alignItems: "center", opacity: op }}>
-      <div style={{ font: "700 22px Orbitron", letterSpacing: 6, color: lab, textShadow: "0 0 12px " + lab, marginBottom: 10 }}>{line.role}</div>
-      <div style={{ maxWidth: 940, background: "rgba(4,8,16,0.58)", borderRadius: 18, padding: "14px 26px", font: "600 38px 'Chakra Petch'", color: "#fff", textAlign: "center", lineHeight: 1.22, letterSpacing: 0.5, boxShadow: "0 8px 30px rgba(0,0,0,0.4)" }}>
+    <div style={{ position: "absolute", top: 150, left: 0, width: W, display: "flex", flexDirection: "column", alignItems: "center", opacity: op }}>
+      <div style={{ font: "800 " + MIN_TXT + "px 'Chakra Petch'", letterSpacing: 4, color: lab, marginBottom: 8, textShadow: "0 2px 4px #000" }}>{line.role}</div>
+      <div style={{ maxWidth: 960, background: "rgba(3,7,14,0.90)", borderRadius: 18, padding: "12px 24px", font: "700 50px 'Chakra Petch'", color: "#fff", textAlign: "center", lineHeight: 1.22, letterSpacing: 0.5, boxShadow: "0 8px 30px rgba(0,0,0,0.4)" }}>
         {txt.slice(0, n)}<span style={{ opacity: 0 }}>{txt.slice(n)}</span>
       </div>
     </div>
@@ -301,7 +303,7 @@ export const OpsV2: React.FC<any> = (P) => {
     const k = sk(s); const out: any[] = [];
     if (s.hero === "grid") out.push(<Grid key={"g" + s.start} tiles={s.tiles} k={k} op={op} />);
     if (s.hero === "grid") out.push(<CardShell key={"gc" + s.start} tone={0} top={1568} bottom op={op} inK={inK} tag="SECTOR BOARD // 20 SECTORS" foot={P.foot}>
-      <div style={{ display: "flex", justifyContent: "space-around", marginTop: 14 }}>{[["UP", s.up, UP], ["DOWN", s.dn, DOWN], ["FLAT", s.fl, FLAT]].map(([l, v, c]: any) => <div key={l} style={{ textAlign: "center" }}><div style={{ font: "800 64px 'JetBrains Mono'", color: c, textShadow: "0 0 1px #000" }}>{v}</div><div style={{ font: "700 22px Orbitron", color: "#fff", letterSpacing: 3 }}>{l}</div></div>)}</div></CardShell>);
+      <div style={{ display: "flex", justifyContent: "space-around", marginTop: 14 }}>{[["UP", s.up, UP], ["DOWN", s.dn, DOWN], ["FLAT", s.fl, FLAT]].map(([l, v, c]: any) => <div key={l} style={{ textAlign: "center" }}><div style={{ font: "800 76px 'JetBrains Mono'", color: c }}>{v}</div><div style={{ font: "800 32px 'Chakra Petch'", color: "#fff", letterSpacing: 2 }}>{l}</div></div>)}</div></CardShell>);
     if (s.card) out.push(<Card key={"c" + s.start} c={s.card} top={1568} bottom op={op} inK={inK} k={k} foot={P.foot} />);
     return out;
   };
@@ -332,21 +334,21 @@ export const OpsV2: React.FC<any> = (P) => {
       {/* opening title */}
       {titleOp > 0 && <div style={{ position: "absolute", left: 0, top: 470, width: W, textAlign: "center", opacity: titleOp }}>
         {P.title.map((x: string, i: number) => { const n = Math.max(0, Math.min(x.length, rem)); rem -= x.length; const big = i === 1;
-          return <div key={i} style={{ font: (big ? "800 80px" : i === 0 ? "600 44px" : "700 58px") + " 'JetBrains Mono'", color: TG, letterSpacing: big ? 4 : 6, marginTop: i ? 26 : 0, textShadow: "0 0 18px rgba(57,255,106,0.75), 0 0 40px rgba(57,255,106,0.35)", height: big ? 96 : i === 0 ? 54 : 70 }}>
+          return <div key={i} style={{ font: (big ? "800 92px" : i === 0 ? "700 54px" : "800 66px") + " 'JetBrains Mono'", color: TG, letterSpacing: big ? 4 : 6, marginTop: i ? 26 : 0, textShadow: "0 3px 6px rgba(0,0,0,0.9)", height: big ? 96 : i === 0 ? 54 : 70 }}>
             {x.slice(0, n)}{i === curLine && Math.floor(t * 2.4) % 2 === 0 ? <span style={{ background: TG, color: TG, boxShadow: "0 0 16px " + TG }}>_</span> : null}</div>; })}
       </div>}
       {/* end card */}
       {cur.hero === "end" && <div style={{ position: "absolute", left: 0, top: 330, width: W, display: "flex", flexDirection: "column", alignItems: "center", opacity: endK, transform: "translateY(" + (1 - endK) * 30 + "px)" }}>
         <Img src={staticFile("brand/logo.jpg")} style={{ width: 250, height: 250, borderRadius: 125, boxShadow: "0 0 60px rgba(62,230,255,0.45), 0 0 0 3px rgba(62,230,255,0.6)" }} />
         <div style={{ font: "800 74px 'Chakra Petch'", color: "#fff", marginTop: 30, letterSpacing: 6 }}>CSE DAILY</div>
-        <div style={{ font: "700 40px 'JetBrains Mono'", color: TG, letterSpacing: 6, textShadow: "0 0 16px rgba(57,255,106,0.7)" }}>OPERATIONS ROOM</div>
-        <div style={{ marginTop: 40, font: "700 30px Orbitron", color: "#fff", letterSpacing: 3, padding: "16px 34px", borderRadius: 40, background: mode === "red" ? "rgba(178,28,38,0.8)" : "rgba(24,140,62,0.8)", boxShadow: "0 0 0 1.5px rgba(255,255,255,0.2)" }}>{P.end.next}</div>
-        <div style={{ marginTop: 26, font: "600 26px 'Chakra Petch'", color: "rgba(255,255,255,0.85)", letterSpacing: 2 }}>{P.dshort} · MARKET CLOSE</div>
+        <div style={{ font: "800 44px 'JetBrains Mono'", color: TG, letterSpacing: 6, textShadow: "0 3px 6px rgba(0,0,0,0.9)" }}>OPERATIONS ROOM</div>
+        <div style={{ marginTop: 40, font: "800 36px 'Chakra Petch'", color: "#fff", letterSpacing: 2, padding: "16px 34px", borderRadius: 40, background: mode === "red" ? "rgba(178,28,38,0.8)" : "rgba(24,140,62,0.8)", boxShadow: "0 0 0 1.5px rgba(255,255,255,0.2)" }}>{P.end.next}</div>
+        <div style={{ marginTop: 26, font: "700 34px 'Chakra Petch'", color: "#fff", letterSpacing: 2 }}>{P.dshort} · MARKET CLOSE</div>
       </div>}
       {!(P.dbg && P.dbg.noCap) && <Caption line={curLineObj} t={t} mode={mode} />}
       {/* bottom brand row + disclaimer, progress line */}
-      <div style={{ position: "absolute", left: 0, top: 1592, width: W, textAlign: "center", font: "600 21px 'Chakra Petch'", color: "rgba(255,255,255,0.72)", letterSpacing: 2.5 }}>
-        <span style={{ color: "#fff", font: "700 22px Orbitron", letterSpacing: 4 }}>CSE DAILY</span>  ·  NOT FINANCIAL ADVICE  ·  DATA: CSE.LK
+      <div style={{ position: "absolute", left: 0, top: 1592, width: W, textAlign: "center", font: "700 " + MIN_TXT + "px 'Chakra Petch'", color: "#fff", letterSpacing: 1.5, textShadow: "0 2px 4px #000" }}>
+        <span style={{ color: "#fff", font: "800 32px 'Chakra Petch'", letterSpacing: 3 }}>CSE DAILY</span>  ·  NOT FINANCIAL ADVICE  ·  DATA: CSE.LK
       </div>
       <div style={{ position: "absolute", left: 390, top: 1640, width: 300, height: 4, borderRadius: 2, background: "rgba(255,255,255,0.18)" }}><div style={{ width: progress * 100 + "%", height: "100%", borderRadius: 2, background: "#fff" }} /></div>
       <AbsoluteFill style={{ background: "#dff6ff", opacity: flash, mixBlendMode: "screen" }} />

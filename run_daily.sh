@@ -52,7 +52,7 @@ PYEOF
   GL="$("$PY" -c "import json;print(json.load(open('config/v2_config.json'))['render']['gl'])")"
   log "6/8 [v2] render (1080x1920, concurrency $CONC, gl $GL) for $DAY"
   for n in $NAMES; do
-    ( cd app && npx remotion render "$ROOT/bundle_v2" OPSV2 "$OUTDIR/work/$n.silent.mp4" --props=src/v2_$n.json --codec=h264 --crf=$CRF --concurrency=$CONC --gl=$GL --muted --log=error )
+    ( cd app && npx remotion render "$ROOT/bundle_v2" OPSV2 "$OUTDIR/work/$n.silent.mp4" --props=src/v2_$n.json --codec=h264 --crf=$CRF --concurrency=$CONC --gl=$GL --muted --image-format=png --color-space=bt709 --log=error )
     log "   rendered $n"
   done
   log "7/8 [v2] encode final files (H.264 <= 5 Mb/s + AAC stereo)"
